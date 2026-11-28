@@ -3,3 +3,5 @@ __pycache__/
 *.xclbin
 results_5000/
 .venv/
+
+!results/**/*.log

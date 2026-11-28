@@ -1,0 +1,22 @@
+/users/chiragcs/trt_accuracy.py:52: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(m, x, path, dynamo=False, **kw)
+test=5000  calib=512 (disjoint from test)
+[fp32] built in 18s
+[11/28/2026-15:21:57] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[fp32] Top-1 75.02%  Top-5 92.92%  (n=5000)
+[fp16] built in 39s
+[11/28/2026-15:22:41] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[fp16] Top-1 74.96%  Top-5 92.92%  (n=5000)
+/users/chiragcs/trt_accuracy.py:93: DeprecationWarning: Use Deprecated in TensorRT 10.1. Superseded by explicit quantization. instead.
+  cfg.int8_calibrator = Calib(calib_loader, cache)
+[11/28/2026-15:22:45] [TRT] [W] Heuristics has been ignored in this builder run. This feature is only supported on Ampere and beyond.
+[int8] built in 37s
+[11/28/2026-15:23:21] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[int8] Top-1 74.96%  Top-5 92.84%  (n=5000)
+[11/28/2026-15:23:25] [TRT] [W] Heuristics has been ignored in this builder run. This feature is only supported on Ampere and beyond.
+[int8fp16] built in 54s
+[11/28/2026-15:24:19] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[int8fp16] Top-1 74.96%  Top-5 92.92%  (n=5000)
+fp16 vs TRT-FP32: dTop-1 -0.06  dTop-5 +0.00
+int8 vs TRT-FP32: dTop-1 -0.06  dTop-5 -0.08
+int8fp16 vs TRT-FP32: dTop-1 -0.06  dTop-5 +0.00
