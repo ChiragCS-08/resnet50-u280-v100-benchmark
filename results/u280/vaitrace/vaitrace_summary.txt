@@ -1,0 +1,18 @@
+DPU Summary:
+==============================================================================================================
+DPU Id                | Bat | DPU SubGraph                | WL    | SW_RT  | LdWB   | LdFM  | StFM  | AvgBw   
+----------------------+-----+-----------------------------+-------+--------+--------+-------+-------+---------
+DPUCAHX8H_4ENGINE_0_0 | 4   | resnet_v1_50/SpatialSqueeze | 6.985 | 11.372 | 22.776 | 0.587 | 0.004 | 2054.790
+==============================================================================================================
+
+Notes:
+"~0": Value is close to 0, Within range of (0, 0.001)
+Bat: Batch size of the DPU instance
+WL(Work Load): Computation workload (MAC indicates two operations), unit is GOP
+SW_RT(Software Run time): The execution time calculate by software in milliseconds, unit is ms
+LdFM(Load Size of Feature Map): External memory load size of feature map, unit is MB
+LdWB(Load Size of Weight and Bias): External memory load size of bias and weight, unit is MB
+StFM(Store Size of Feature Map): External memory store size of feature map, unit is MB
+AvgBw(Average bandwidth): External memory average bandwidth. unit is MB/s
+....
+

@@ -25,8 +25,9 @@ Evaluation plan:
 5. **Quantization and compilation** (`fpga/quant/`): Vitis AI 3.5 `vai_q_tensorflow` post-training quantization of the Model Zoo `tf_resnetv1_50_imagenet_224_224_6.97G_3.0` with 1,000 calibration images disjoint from the test list, compiled with `vai_c_tensorflow` for target `DPUCAHX8H_ISA2`. The `.xmodel` has one DPU subgraph (6,984,720,104 operations); its fingerprint `0x20200000010002a` matches the built xclbin.
 6. **Host side on the U280** (`fpga/`): VART (Python) scripts for the input cache, the 5,000-image accuracy run and the batch-size sweep, a host-side `xbutil` power logger, and a script that joins sweep windows with the power log.
 7. **Accuracy, sweep and power results** on the U280 and a comparison with the V100 (section 3).
+8. **DPU-level profile** with Vitis AI's `vaitrace` (per-run DPU time, memory traffic) and a compute-unit job-count check with `xbutil` (sections 3 and 5). The profile was reproduced on a second node allocation, where the accuracy results were identical.
 
-**Not done:** XRT profiler traces, separating kernel-only time from PCIe DMA time on the U280, and a C++ VART host (see section 6).
+**Not done:** native XRT trace output (it produced no files; see section 6), a direct measurement of PCIe DMA time on the U280 (only an upper bound), and a C++ VART host.
 
 ## 3. Results
 
@@ -71,8 +72,26 @@ A request is N images, split into ceil(N/4) jobs of 4 (the DPU batch is 4; N < 4
 Idle card power (DPU loaded, no work): 27.13 W mean over 40 s (26.99 to 27.28 W).
 
 1. N = 1, 2 and 4 take the same time per request (about 13 ms) because requests are padded to the DPU batch of 4. Throughput scales with N up to 4, then saturates near 350 img/s.
-2. Four threads add 3 to 6% throughput and raise p99 latency several times (requests queue on the single DPU core). No cause (core limit vs Python GIL) was isolated.
+2. Four threads add 3 to 6% throughput and raise p99 latency several times (requests queue on the single DPU core). The DPU profile below shows why: at N = 32 one thread already reaches 99% of the single-core ceiling of about 352 img/s, so extra threads have almost nothing to gain.
 3. Power rises only from 43.8 W (N = 1) to about 47.5 W (N = 32) over a 27.1 W idle floor, so efficiency tracks throughput. For N = 8, 16 and 32 (1 thread) efficiency is 7.20 +/- 0.19, 7.37 +/- 0.19 and 7.36 +/- 0.11 img/s/W, which are not distinguishable.
+
+### DPU-level profile (Vitis AI `vaitrace`, 200 images, one DPU core)
+
+`vaitrace -p --va` run on `dpu_accuracy.py` (container user is not root, so CPU function tracing was off; the DPU data were still produced). Files are in `results/u280/vaitrace/`; `fpga/analyze_vart_trace.py` reproduces the figures from `vart_trace.csv`.
+
+| Item | Value |
+|---|---|
+| DPU runs traced | 50 (4 images each, as expected for 200 images) |
+| DPU run time | 11.360 ms mean, 0.040 ms standard deviation, 11.262 to 11.426 ms range (profiler summary: 11.372 ms) |
+| Workload per image | 6.985 GOP |
+| Memory traffic per run | weights and bias 22.776 MB, feature maps in 0.587 MB, out 0.004 MB (4 x 1,000 int8 outputs) |
+| Average external-memory bandwidth | about 2.05 GB/s |
+| Single-core ceiling | 4 / 11.360 ms = 352 img/s (about 2.5 TOPS at 6.985 GOP per image) |
+
+1. The one-thread sweep reaches 88% (N = 4), 94% (N = 8), 98% (N = 16) and 99% (N = 32) of that ceiling. The plateau near 350 img/s is the single DPU core.
+2. **Time outside the DPU run** (mean request latency minus N/4 DPU runs of 11.372 ms): 1.55 ms (N = 4), 1.42 (N = 8), 1.14 (N = 16), 0.64 ms (N = 32), and about 1.5 ms for N = 1 and 2. This covers the input and output transfers, VART and XRT submission, and Python. **It is an upper bound on the PCIe DMA cost** (at most about 12% of a 4-image request, about 0.7% at N = 32). For scale, the V100 logs show a 602 KB host-to-device copy taking 0.06 ms; the U280 input for 4 int8 images is the same size, so the true DMA share is probably far smaller, but it was not measured on the U280.
+3. **Job-count check:** the compute-unit usage counter from `xbutil examine -r dynamic-regions` read 50 after one 200-image run, 100 after two, and exactly 1,400 after runs totalling 5,600 images (5,600 / 4), with status IDLE and the card healthy after each run.
+4. The profiled script's own gaps between runs (3.9 ms) are larger than the sweep's overhead because they include the accuracy script's post-processing and the profiler's cost; they are not used above.
 
 ### U280 vs V100
 
@@ -111,6 +130,7 @@ fpga/
   sweep_dpu.py             batch-size x thread sweep (VART)
   power_log.py             host-side U280 power sampler (xbutil)
   merge_power.py           join sweep windows with the power log
+  analyze_vart_trace.py    DPU run times and gaps from a vaitrace vart_trace.csv
   u280_session.sh          container launch and environment setup
   dpu_build/               DPU link config, script, Tcl, xclbin info
   quant/                   config.ini, quantize and compile logs, accuracy logs, eval_quant_local.py
@@ -122,7 +142,7 @@ data/
   bench/pinned, bench/pageable, bench/trt, bench/trt_int8fp16   benchmark CSVs, metadata and logs
 results/
   gpu/                     5,000-image FP32 predictions, TensorRT predictions, agreement
-  u280/                    DPU predictions, sweep CSVs, power logs
+  u280/                    DPU predictions, sweep CSVs, power logs, vaitrace/ profiler output
   compare/                 U280 vs V100 table and plot
 docs/
   environment.md           nodes, versions, setup problems and fixes
@@ -181,13 +201,21 @@ python gpu_ref/compare_preds.py --ref results/gpu/fp32_5000/fp32_predictions.csv
    python3 fpga/merge_power.py --sweep results/u280/sweep_u280.csv --power results/u280/full_power.csv --out-prefix results/u280/sweep_u280
    ```
 
+5. **Profile and job-count check** (container, xrmd running; host for `xbutil`):
+   ```
+   vaitrace -p --va -t 30 fpga/dpu_accuracy.py --xmodel compiled_U280/resnet50_tf.xmodel --cache cache200 --out /tmp/p.csv
+   python3 fpga/analyze_vart_trace.py vart_trace.csv
+   xbutil examine -d <device address> -r dynamic-regions     # usage = number of DPU jobs
+   ```
+   Give `vaitrace` the script path itself (not the word `python`). On a node where the user's primary group is not the project group, `u280_session.sh host` adds the project group to the container so `/proj` is readable.
+
 ## 6. Limitations and departures from the proposal
 
 1. **The two platforms run different networks.** The U280 runs the TF Model Zoo ResNet-50 (6.97 GOP/image); the V100 runs torchvision ResNet-50 (about 8.2 GOP/image) with different trained weights. Throughput and efficiency comparisons are across networks. The accuracy gate is measured against the TF FP32 graph of the same network, not against the V100 reference.
 2. **The accuracy gate reference ran on CPU** through TensorFlow, not on the GPU.
-3. **The U280 host is Python, not C++.** VART's Python API is used for the accuracy run and the sweep.
-4. **Kernel-only vs PCIe DMA time is not separated on the U280.** VART reports submit-to-completion time. The V100 logs do separate host-to-device time.
-5. **XRT profiler traces have not been collected,** so the proposal's trace check before trusting latency numbers is not done. The DPU's accuracy matches the quantizer's simulated INT8 graph, which is a functional check, not a trace.
+3. **The U280 host is Python, not C++.** VART's Python API is used for the accuracy run and the sweep. The single-thread sweep reaches 99% of the DPU-only ceiling at N = 32, so Python overhead is not what limits throughput.
+4. **PCIe DMA time is not measured on the U280.** VART reports submit-to-completion time. The DPU profile gives the DPU run time (11.36 ms per 4 images), so the remainder (0.6 to 1.6 ms per request) is an upper bound on DMA plus software overhead. The V100 logs do separate host-to-device time.
+5. **XRT native trace produced no output.** `native_xrt_trace=true` (alone and with `opencl_trace`, with `XRT_INI_PATH` set and `runtime_log=console`) created no trace files in the container; the cause was not found. The DPU-level profile from `vaitrace` (per-run DPU time, memory traffic, 50 runs for 200 images) and the job-count check replace the trace check required by the proposal. Device-side XRT profiling would also need `--profile` options at the `v++` link, which this build did not use. One later counter reading during the profiler runs was 50 jobs (one 200-image pass) above my tally and was not re-counted under controlled conditions.
 6. **Timing closure of the DPU link was not recorded** (the link used `worstNegativeSlack=-1`); the xclbin loads and runs correctly at the 250 MHz data clock.
 7. **Power:** U280 card power from `xbutil` is logged at 4 Hz, but the sensor value changes about once per second (median 1.01 s between changes in the idle log), so a 10 s window holds about 9 independent readings. V100 idle power differs between sessions (36.5 W for the PyTorch runs, 24.7 W for the TensorRT runs; cause not determined), so raw board power is reported and idle is not subtracted. Neither platform's figure includes the host CPU or memory.
 8. **The U280 timed path excludes preprocessing** (cached int8 inputs, host RAM). The V100 benchmark times host-to-device, compute and device-to-host only.
@@ -196,7 +224,7 @@ python gpu_ref/compare_preds.py --ref results/gpu/fp32_5000/fp32_predictions.csv
 
 ## 7. Remaining work
 
-1. XRT profiler or trace check of DPU execution; U280 kernel-only vs DMA split if the profiler allows it.
+1. A controlled recount of the job counter around a profiled run, and a direct measurement of U280 DMA time if a working XRT trace can be found.
 2. Compare the DPU with the V100 on the same network (run the TF Model Zoo float graph on the V100) if time allows.
 3. C++ VART host, if required.
 4. Final write-up.
