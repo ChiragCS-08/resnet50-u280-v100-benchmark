@@ -1,0 +1,30 @@
+{
+  "tensorrt": "10.4.0",
+  "torch": "2.14.1+cu126",
+  "device": "Tesla V100-PCIE-32GB",
+  "batch": 32,
+  "calib_images": 512,
+  "weights": "torchvision ResNet50_Weights.IMAGENET1K_V1",
+  "results": {
+    "fp32": {
+      "top1": 0.7502,
+      "top5": 0.9292,
+      "images": 5000
+    },
+    "fp16": {
+      "top1": 0.7496,
+      "top5": 0.9292,
+      "images": 5000
+    },
+    "int8": {
+      "top1": 0.7496,
+      "top5": 0.9284,
+      "images": 5000
+    },
+    "int8fp16": {
+      "top1": 0.7496,
+      "top5": 0.9292,
+      "images": 5000
+    }
+  }
+}

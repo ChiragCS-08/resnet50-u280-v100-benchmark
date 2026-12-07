@@ -1,0 +1,5 @@
+file                                   n  top1 agree  top5-set agree  ref ok/trt wrong  ref wrong/trt ok  mean |dp| (same top1)
+trt_fp32_predictions.csv            5000     100.00%         100.00%                 0                 0                0.00000
+trt_fp16_predictions.csv            5000      99.84%          98.88%                 4                 1                0.00096
+trt_int8_predictions.csv            5000      96.80%          75.52%                45                42                0.02018
+trt_int8fp16_predictions.csv        5000      99.84%          98.88%                 4                 1                0.00096
