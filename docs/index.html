@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ResNet-50 on Alveo U280 vs NVIDIA V100: project site</title>
-<meta name="description" content="Cross-platform ResNet-50 inference benchmarking: Alveo U280 (Vitis AI DPU) vs NVIDIA V100. Project Update 1.">
+<meta name="description" content="Cross-platform ResNet-50 inference benchmarking: Alveo U280 (Vitis AI DPU, INT8) vs NVIDIA V100. Project Update 2.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -52,6 +52,10 @@ table{border-collapse:collapse;width:100%;font-size:1rem;margin:1rem 0}
 th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:600;border-bottom:2px solid var(--ink)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:.95rem;color:var(--muted)}
+figure{margin:1.5rem 0}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#fff}
+figcaption{font-size:.95rem;color:var(--muted);margin-top:.4rem}
 
 /* The one memorable element: the layer ladder, since the work really is a sequence */
 .ladder{list-style:none;margin:1.5rem 0 0;padding:0;border-left:3px solid var(--rule)}
@@ -67,8 +71,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
 .grade{background:var(--panel);border-left:4px solid var(--mask);padding:1rem 1.25rem;margin:1.75rem 0}
 .grade p{margin:.35rem 0}
-.todo{background:color-mix(in srgb,var(--gold) 22%,transparent);padding:.05em .3em;border-radius:3px;
-  font-family:var(--mono);font-size:.82em}
 details{border-top:1px solid var(--rule);padding:.6rem 0}
 details:last-of-type{border-bottom:1px solid var(--rule)}
 summary{cursor:pointer;font-weight:600}
@@ -86,87 +88,164 @@ footer{margin-top:4rem;color:var(--muted);font-size:.95rem}
 
 <h1>ResNet-50 on Alveo U280 vs NVIDIA V100</h1>
 <p class="lede">Does an FPGA-based deep-learning processor beat a GPU on throughput, latency and performance per watt for a real CNN, and what does INT8 quantization cost in accuracy?</p>
-<p>Chirag · Open Cloud Testbed (CloudLab) · Project Update 1</p>
+<p>Chirag · Open Cloud Testbed (CloudLab) · Project Update 2</p>
 
 <div class="grade">
-  <p><strong>What to grade for Update 1</strong></p>
-  <p>Working repository: <a href="https://github.com/ChiragCS-08/resnet50-u280-v100-benchmark">ChiragCS-08/resnet50-u280-v100-benchmark</a></p>
-  <p>Runnable part of this update: the FP32 GPU reference and its golden output (see <a href="#run">How to run</a>).</p>
+  <p><strong>What to grade for Update 2</strong></p>
+  <p>Repository branch: <a href="https://github.com/ChiragCS-08/resnet50-u280-v100-benchmark/tree/project-update2">ChiragCS-08/resnet50-u280-v100-benchmark, <code>project-update2</code></a></p>
+  <p>New in this update: the DPU built for the OCT shell, the quantized and compiled model running on the U280, the 5,000-image accuracy check, and the batch-size sweep with power on both platforms. See <a href="#results">Results</a> and the README.</p>
 </div>
 
 <nav class="toc" aria-label="Page sections">
-  <a href="#status">Status</a><a href="#results">Results</a><a href="#files">Files</a><a href="#run">How to run</a><a href="#risks">Risks</a><a href="#plan">Plan</a><a href="#ai">AI use</a>
+  <a href="#project">Project</a><a href="#status">Status</a><a href="#results">Results</a><a href="#limits">Limitations</a><a href="#files">Files</a><a href="#run">How to run</a><a href="#plan">Remaining</a><a href="#ai">AI use</a>
 </nav>
 
 <h2 id="project">The project in brief</h2>
-<p>Two accelerators in the Open Cloud Testbed run the same network, ResNet-50 (6.97 GOP per image, ImageNet, 224×224×3 input).</p>
+<p>Two accelerators in the Open Cloud Testbed run ResNet-50 inference on ImageNet images (224×224×3 input).</p>
 <ul>
-  <li><strong>FPGA:</strong> AMD Alveo U280 running AMD’s DPUCAHX8H deep-learning processor in INT8, programmed through the Vitis AI flow (Model Zoo, Quantizer, Compiler) and the VART host runtime.</li>
-  <li><strong>GPU:</strong> NVIDIA Tesla V100-PCIE-32GB running PyTorch in FP32. This is the accuracy and performance reference, with INT8 TensorRT as an optional extra.</li>
+  <li><strong>FPGA:</strong> AMD Alveo U280 running AMD’s DPUCAHX8H deep-learning processor in INT8, programmed through the Vitis AI 3.5 flow (Model Zoo, Quantizer, Compiler) and the VART host runtime. The DPU is one <code>DPUCAHX8H_4ENGINE</code> core built for the OCT shell, with a 250 MHz data clock.</li>
+  <li><strong>GPU:</strong> NVIDIA Tesla V100-PCIE-32GB running PyTorch in FP32 and TensorRT in FP32, FP16, INT8 and INT8+FP16.</li>
 </ul>
-<p>This is a measurement project, not a from-scratch RTL design. The DPU IP comes from AMD. The engineering work is getting it built and running on the OCT shell, checking correctness against an FP32 golden reference, and benchmarking fairly.</p>
-<p><strong>Full-project targets:</strong> Top-1/Top-5 on 5,000 ImageNet validation images with the INT8 path within 2% absolute of FP32; batch sizes 1 to 32; end-to-end and kernel-only latency; throughput; power from <code>xbutil</code> and <code>nvidia-smi</code>.</p>
+<p>This is a measurement project, not a from-scratch RTL design. The DPU IP comes from AMD. The engineering work is building it for the OCT shell, quantizing and compiling the model, checking correctness against an FP32 reference, and benchmarking fairly.</p>
+<p><strong>Important:</strong> the two platforms run <em>different networks</em>. The U280 runs the Vitis AI Model Zoo TensorFlow ResNet-50 (6.97 GOP per image). The V100 runs torchvision’s ResNet-50 (about 8.2 GOP per image) with different trained weights.</p>
 
 <h2 id="status">Where the work stands</h2>
-<p>Correctness comes before performance: no timing number counts until the accuracy check and profiler traces pass.</p>
+<p>Correctness comes before performance: the accuracy check was done before any timing was taken.</p>
 <ol class="ladder">
-  <li class="wip"><b>Layer 0: environment bring-up</b><br>
-    <span class="state">In progress.</span> V100 node and OCT build machine are working. The U280 run node has no Vitis AI runtime and no prebuilt DPU for the OCT shell. Details are in <a href="https://github.com/ChiragCS-08/resnet50-u280-v100-benchmark/blob/main/docs/environment.md">docs/environment.md</a>.</li>
-  <li class="wip"><b>Layer 1: single-image correctness pipeline</b><br>
-    <span class="state">GPU half done, FPGA half not started.</span> The FP32 reference on the V100 is finished and reproducible. The DPU build, quantization, compilation and VART host application are still to do.</li>
+  <li class="done"><b>Layer 0: environment bring-up</b><br>
+    <span class="state">Done.</span> V100 node, OCT build machine and U280 run node are working. The DPU was linked for <code>xilinx_u280_gen3x16_xdma_1_202211_1</code> (link time 4 h 8 min), and the U280 runs the Vitis AI 3.5 container with a matching XRT 2.16.204 and the XRM daemon. Setup is scripted in <code>fpga/u280_session.sh</code>.</li>
+  <li class="done"><b>Layer 1: single-image correctness pipeline</b><br>
+    <span class="state">Done.</span> The Model Zoo ResNet-50 is quantized to INT8 (1,000 calibration images disjoint from the test set), compiled to one DPU subgraph, and runs on the card through a VART host (Python, not C++).</li>
   <li class="wip"><b>Layer 2: 5,000-image accuracy validation</b><br>
-    <span class="state">FP32 baseline done.</span> The INT8 FPGA comparison waits on Layer 1.</li>
-  <li><b>Layer 3: batch-size sweep with power</b><br>
-    <span class="state">Not started.</span></li>
+    <span class="state">Accuracy done; native XRT trace produced no output.</span> The DPU is inside the 2% bound. A DPU-level profile (<code>vaitrace</code>) and a job-count check stand in for the trace check the proposal asked for.</li>
+  <li class="wip"><b>Layer 3: batch-size sweep with power</b><br>
+    <span class="state">Sweep done on both platforms; PCIe time bounded.</span> Batch 1 to 32 with latency, throughput and power is complete. On the V100 the host-to-device copy is measured; on the U280 the DPU run time is measured (11.36 ms per 4 images) and everything else is an upper bound of 0.6 to 1.6 ms per request.</li>
 </ol>
-<p><strong>DPU build:</strong> <span class="todo">finished with Nvidia GPU benchmarking first phase / Now working on benchmarking the VCK5000</span></p>
 
-<h2 id="results">Results so far</h2>
+<h2 id="results">Results</h2>
+
+<h3>Accuracy (5,000 images, same list on every path)</h3>
 <div class="scroll">
 <table>
-  <thead><tr><th>Run</th><th class="num">Images</th><th class="num">Top-1</th><th class="num">Top-5</th></tr></thead>
+  <thead><tr><th>Path</th><th>Network</th><th class="num">Top-1</th><th class="num">Top-5</th><th class="num">Top-1 agreement with PyTorch FP32</th></tr></thead>
   <tbody>
-    <tr><td>FP32, V100, golden sample</td><td class="num">100</td><td class="num">81%</td><td class="num">95%</td></tr>
-    <tr><td>FP32, V100, baseline</td><td class="num">5,000</td><td class="num">75.02%</td><td class="num">92.92%</td></tr>
+    <tr><td>PyTorch FP32 (V100)</td><td>torchvision</td><td class="num">75.02%</td><td class="num">92.92%</td><td class="num">n/a</td></tr>
+    <tr><td>TensorRT FP32</td><td>torchvision</td><td class="num">75.02%</td><td class="num">92.92%</td><td class="num">100.00%</td></tr>
+    <tr><td>TensorRT FP16</td><td>torchvision</td><td class="num">74.96%</td><td class="num">92.92%</td><td class="num">99.84%</td></tr>
+    <tr><td>TensorRT INT8</td><td>torchvision</td><td class="num">74.96%</td><td class="num">92.84%</td><td class="num">96.80%</td></tr>
+    <tr><td>TensorRT INT8+FP16</td><td>torchvision</td><td class="num">74.96%</td><td class="num">92.92%</td><td class="num">99.84%</td></tr>
+    <tr><td>TF FP32 (CPU)</td><td>Model Zoo</td><td class="num">74.58%</td><td class="num">91.98%</td><td class="num">n/a</td></tr>
+    <tr><td>TF simulated INT8 (CPU)</td><td>Model Zoo</td><td class="num">73.30%</td><td class="num">90.50%</td><td class="num">n/a</td></tr>
+    <tr><td><strong>U280 DPU INT8</strong></td><td>Model Zoo</td><td class="num"><strong>73.30%</strong></td><td class="num"><strong>91.06%</strong></td><td class="num">80.24% (different network)</td></tr>
   </tbody>
 </table>
 </div>
 <ul>
-  <li>Weights: torchvision <code>ResNet50_Weights.IMAGENET1K_V1</code>, batch 1, seed 0, PyTorch 2.14.1 with CUDA 12.6.</li>
-  <li>The published full-validation figure for these weights is about 76.1% Top-1 and 92.9% Top-5. The 5,000-image subset is within normal sampling noise of that, and the 100-image numbers are too small to mean much.</li>
-  <li>The run took 141.6 seconds including image decoding and preprocessing. That is not a throughput benchmark, which comes in Layer 3.</li>
-  <li>Reproducibility: two runs on the same image list produced byte-identical prediction files.</li>
-  <li><strong>Known limitation:</strong> the FPGA path uses the Vitis AI Model Zoo TensorFlow ResNet-50, which has different weights from the torchvision model. The accuracy comparison is therefore cross-framework.</li>
+  <li><strong>Accuracy gate:</strong> the DPU is 1.28 points (Top-1) and 0.92 points (Top-5) below the FP32 TF model it was quantized from, on the same images with the same preprocessing. Both are inside the 2% bound.</li>
+  <li>The DPU is 1.72 points below the V100’s torchvision FP32 Top-1. Of that, 0.44 points is the network difference and 1.28 points is quantization.</li>
+  <li>Per-image, the DPU and torchvision FP32 agree on 80.24% of images, and on 97.8% of images where torchvision is at least 90% confident. This compares two different networks, so it is not a quantization error measure. Same-network quantization agreement is in the TensorRT rows.</li>
+  <li>At 5,000 images one image is 0.02%, and a Top-1 figure has a sampling error of about 0.6 points.</li>
 </ul>
+
+<h3>U280 batch-size sweep (1 thread)</h3>
+<p class="small">A request is N images, split into jobs of 4 (the DPU batch). N below 4 is padded. Cached int8 inputs, so no preprocessing is timed. Five 10 s windows per row; card power from <code>xbutil</code>.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th class="num">N</th><th class="num">img/s</th><th class="num">Power (W)</th><th class="num">img/s/W</th><th class="num">Mean latency (ms)</th><th class="num">p99 latency (ms)</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1</td><td class="num">77.4</td><td class="num">43.75</td><td class="num">1.77</td><td class="num">12.9</td><td class="num">13.4</td></tr>
+    <tr><td class="num">2</td><td class="num">154.4</td><td class="num">43.96</td><td class="num">3.51</td><td class="num">13.0</td><td class="num">13.7</td></tr>
+    <tr><td class="num">4</td><td class="num">309.3</td><td class="num">45.30</td><td class="num">6.83</td><td class="num">12.9</td><td class="num">13.7</td></tr>
+    <tr><td class="num">8</td><td class="num">331.0</td><td class="num">45.98</td><td class="num">7.20</td><td class="num">24.2</td><td class="num">25.2</td></tr>
+    <tr><td class="num">16</td><td class="num">343.1</td><td class="num">46.57</td><td class="num">7.37</td><td class="num">46.6</td><td class="num">47.3</td></tr>
+    <tr><td class="num">32</td><td class="num">349.2</td><td class="num">47.46</td><td class="num">7.36</td><td class="num">91.6</td><td class="num">92.4</td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li>N = 1, 2 and 4 take the same time per request (about 13 ms) because every request is padded to the DPU batch of 4. Throughput saturates near 350 img/s.</li>
+  <li>Four threads add 3 to 6% throughput and raise p99 latency several times (at N = 32, 605 ms against 92 ms). The DPU profile below shows the single DPU core is already saturated at 99% of its ceiling.</li>
+  <li>Idle card power with the DPU loaded is 27.13 W, so efficiency tracks throughput. For N = 8, 16 and 32, efficiency (7.20 ± 0.19, 7.37 ± 0.19, 7.36 ± 0.11 img/s/W) is not distinguishable.</li>
+</ul>
+
+<h3>DPU-level profile (Vitis AI <code>vaitrace</code>)</h3>
+<p class="small">200 images, one DPU core, 50 DPU runs of 4 images. Data in <code>results/u280/vaitrace/</code>; <code>fpga/analyze_vart_trace.py</code> reproduces the figures.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Item</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>DPU run time per 4 images</td><td>11.360 ms mean, 0.040 ms standard deviation (range 11.262 to 11.426 ms)</td></tr>
+    <tr><td>Workload per image</td><td>6.985 GOP</td></tr>
+    <tr><td>Memory traffic per run</td><td>weights and bias 22.8 MB, feature maps in 0.59 MB, out 0.004 MB</td></tr>
+    <tr><td>Average external-memory bandwidth</td><td>about 2.05 GB/s</td></tr>
+    <tr><td>Single-core ceiling</td><td>352 img/s (about 2.5 TOPS)</td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li>The one-thread sweep reaches 88%, 94%, 98% and 99% of the ceiling at N = 4, 8, 16 and 32, so the plateau near 350 img/s is the single DPU core.</li>
+  <li>Time outside the DPU run is 1.55, 1.42, 1.14 and 0.64 ms per request at N = 4, 8, 16, 32. This covers transfers, VART and XRT submission and Python, so it is an <em>upper bound</em> on the PCIe DMA cost, not a measurement of it.</li>
+  <li>Job-count check: the compute-unit usage counter read 50 after one 200-image run and exactly 1,400 after 5,600 images (5,600 / 4), with status IDLE.</li>
+</ul>
+
+<h3>U280 vs V100</h3>
+<p class="small">Each cell: images/s, mean request latency in ms, images/s/W. V100 values are means of 3 runs of 15 s with <code>nvidia-smi</code> board power and pinned memory; the U280 column is 1 thread.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th class="num">N</th><th>U280 DPU INT8</th><th>V100 PyTorch FP32</th><th>V100 TRT FP32</th><th>V100 TRT INT8+FP16</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1</td><td>77 / 12.9 / 1.77</td><td>341 / 2.92 / 2.84</td><td>417 / 2.39 / 3.44</td><td>972 / 1.02 / 10.35</td></tr>
+    <tr><td class="num">4</td><td>309 / 12.9 / 6.83</td><td>684 / 5.84 / 3.89</td><td>1045 / 3.82 / 5.03</td><td>2454 / 1.62 / 16.68</td></tr>
+    <tr><td class="num">32</td><td>349 / 91.6 / 7.36</td><td>1012 / 31.6 / 4.81</td><td>1441 / 22.2 / 5.97</td><td>4435 / 7.20 / 22.18</td></tr>
+  </tbody>
+</table>
+</div>
+<figure>
+  <img src="u280_vs_v100.png" alt="Three line charts versus batch size from 1 to 32: throughput, mean request latency and images per second per watt, for the U280 DPU and five V100 configurations. The U280 line is lowest in throughput and highest in latency; in efficiency it is above both FP32 V100 lines from batch 4 and below the FP16 and INT8 TensorRT lines at every batch size.">
+  <figcaption>Throughput, latency and efficiency versus batch size, all configurations. Data: <code>results/compare/comparison_u280_v100.csv</code>.</figcaption>
+</figure>
+<ul>
+  <li>The V100 is faster than the U280 at every batch size: at N = 32 by 2.9× (PyTorch FP32), 4.1× (TensorRT FP32) and 12.7× (TensorRT INT8+FP16).</li>
+  <li>At N = 4 and above the U280 is more power-efficient than both FP32 V100 configurations (7.36 against 4.81 and 5.97 img/s/W at N = 32). It is less efficient than the V100 with TensorRT INT8 and INT8+FP16 at every batch size (22.18 img/s/W at N = 32).</li>
+  <li>V100 INT8 is slower than FP16 and INT8+FP16 matches FP16, because Volta tensor cores have no INT8 mode. No INT8 speedup is claimed on the V100.</li>
+  <li>Host-to-device copy on the V100 at batch 32 is 1.49 ms, about 21% of end-to-end time for the TensorRT engines. VART does not report this split on the U280.</li>
+</ul>
+
+<h2 id="limits">Limitations and departures from the proposal</h2>
+<details open><summary>Different networks on the two platforms</summary>
+<p>Throughput and efficiency are compared across the Model Zoo TF network (6.97 GOP) and torchvision (about 8.2 GOP). The accuracy gate uses the TF FP32 graph, which is the same network as the DPU, and not the V100 reference.</p></details>
+<details><summary>Accuracy reference ran on CPU</summary>
+<p>The FP32 TF reference for the gate ran through TensorFlow on CPU, not on the GPU.</p></details>
+<details><summary>XRT native trace produced no output</summary>
+<p>The proposal asks for XRT profiler traces before latency numbers count as validated. <code>native_xrt_trace=true</code> (alone, with <code>opencl_trace</code>, and with console logging) created no files in the container, and the cause was not found. The DPU-level profile from <code>vaitrace</code>, the exact job-count match and the accuracy match with the quantizer’s simulated INT8 graph are reported instead. One later counter reading during the profiler runs was 50 jobs above my tally and was not re-counted under controlled conditions.</p></details>
+<details><summary>PCIe DMA time on the U280 is a bound, not a measurement</summary>
+<p>VART reports submit-to-completion time. The DPU profile gives the DPU run time, so the remainder (0.6 to 1.6 ms per request) is an upper bound on DMA plus software overhead. The V100 logs measure host-to-device time directly.</p></details>
+<details><summary>Python host, not C++</summary>
+<p>The accuracy run and the sweep use VART’s Python API. At N = 32 one thread already reaches 99% of the DPU-only ceiling, so Python overhead does not limit throughput.</p></details>
+<details><summary>Power measurement</summary>
+<p>U280 power is card power from <code>xbutil</code>, logged at 4 Hz, but the sensor value changes about once per second, so a 10 s window holds about 9 independent readings. V100 power is <code>nvidia-smi</code> board power; V100 idle power differed between sessions (36.5 W for PyTorch runs, 24.7 W for TensorRT runs), so raw power is reported. Neither includes the host.</p></details>
+<details><summary>Timed path and DPU size</summary>
+<p>The U280 timings exclude preprocessing (cached int8 inputs). The DPU is a single core at 250 MHz, and the timing summary of the DPU link was not recorded here. A larger build could change the throughput ceiling.</p></details>
 
 <h2 id="files">Files</h2>
 <pre><code>README.md
-gpu_ref/
-  fp32_reference.py      FP32 ResNet-50 reference (GPU)
-  requirements-gpu.txt   pip freeze of the working GPU environment
-data/
-  image_list.txt         the 100 images used (fixed sample, seed 0)
-  labels_100.csv         ground-truth labels (filename,wnid)
-  fp32_predictions.csv   golden output: Top-1/Top-5 index and probability per image
-  fp32_summary.json      accuracy and software versions for the run
-docs/
-  index.html             this site
-  environment.md         nodes, versions, setup problems and fixes, DPU build notes
-fpga/
-  DPU build notes and the Makefile change for the OCT shell</code></pre>
-<p>ImageNet images are not in the repository. They are read from the shared OCT copy at <code>/proj/octfpga-PG0/validation</code>. <span class="todo"></span></p>
+gpu_ref/    FP32 reference, GPU benchmark, TensorRT accuracy and agreement scripts
+trt/        ONNX export, engine build, TensorRT benchmark, layer inspector
+fpga/       U280 scripts (input cache, accuracy, sweep, power log, merge),
+            dpu_build/ (DPU link files), quant/ (config and logs)
+data/       image lists, FP32 golden outputs, GPU and TensorRT benchmark CSVs and logs
+results/    gpu/ (5,000-image predictions), u280/ (DPU predictions, sweep, power),
+            compare/ (U280 vs V100 table and plot)
+docs/       environment.md, index.html (this site)</code></pre>
+<p>ImageNet images are not in the repository. They are read from the shared OCT copy at <code>/proj/octfpga-PG0/validation</code>. The cached input tensors (about 750 MB) and the <code>u280_min.xclbin</code> binary are not committed.</p>
 
 <h2 id="run">How to run</h2>
-<h3>GPU reference (V100 node)</h3>
+<h3>V100 reference check (V100 node)</h3>
 <ol>
   <li>Create the environment. The cu126 wheel is required; the default PyTorch wheel has no V100 kernels.
 <pre><code>python3 -m venv ~/venv-gpu &amp;&amp; source ~/venv-gpu/bin/activate
 pip install --upgrade pip
 pip install torch==2.14.1 torchvision --index-url https://download.pytorch.org/whl/cu126</code></pre>
-  </li>
-  <li>Make a synsets file (1,000 sorted class ids) and a labels file (<code>filename,wnid</code>):
-<pre><code>LC_ALL=C ls /proj/octfpga-PG0/imagenet/val | sort &gt; synsets.txt
-find /proj/octfpga-PG0/imagenet/val \( -type f -o -type l \) -printf '%f,%h\n' | sed 's#,.*/#,#' &gt; labels.csv</code></pre>
   </li>
   <li>Reproduce the golden output and check it:
 <pre><code>python gpu_ref/fp32_reference.py --images /proj/octfpga-PG0/validation \
@@ -174,36 +253,22 @@ find /proj/octfpga-PG0/imagenet/val \( -type f -o -type l \) -printf '%f,%h\n' |
 diff results_100/fp32_predictions.csv data/fp32_predictions.csv &amp;&amp; echo IDENTICAL</code></pre>
   </li>
 </ol>
-<p><strong>Expected:</strong> <code>IDENTICAL</code>, with Top-1 81% and Top-5 95% for the 100-image list. Use <code>--num 5000</code> instead of <code>--list</code> for the full baseline. The <code>diff</code> against the committed golden file is the test.</p>
-<h3>FPGA path</h3>
-<p>Not runnable yet. It needs the DPU <code>.xclbin</code> and the VART host application, both still in progress.</p>
+<p><strong>Expected:</strong> <code>IDENTICAL</code>, Top-1 81% and Top-5 95% for the 100-image list. Labels and synsets files are built as described in the README.</p>
+<h3>U280 path</h3>
+<p>Needs an OCT U280 node and the DPU <code>.xclbin</code> built from <code>fpga/dpu_build/</code>. The full sequence (build, quantize and compile, run environment, input cache, accuracy, sweep with power) is in section 5 of the <a href="https://github.com/ChiragCS-08/resnet50-u280-v100-benchmark/blob/project-update2/README.md">README</a>.</p>
 
-<h2 id="risks">Risks and blockers</h2>
-<details open><summary>No DPU binary for the OCT shell</summary>
-<p>AMD’s package targets the older shell <code>xilinx_u280_xdma_201920_3</code>. The OCT card uses <code>xilinx_u280_gen3x16_xdma_1_202211_1</code>, so the design must be rebuilt, and it may fail timing.</p></details>
-<details><summary>No Docker or VART on the run node</summary>
-<p>The runtime has to be built or provided, and the quantizer and compiler environment is still unresolved.</p></details>
-<details><summary>Cross-framework weights</summary>
-<p>See the limitation under Results. Both paths will use the same 5,000 images.</p></details>
-<details><summary>Power measurement differs by tool</summary>
-<p><code>xbutil</code> and <code>nvidia-smi</code> report differently. The sampling method will be documented and repeated runs averaged.</p></details>
-<p><span class="todo"></span></p>
-
-<h2 id="plan">Plan for the rest of the semester</h2>
+<h2 id="plan">Remaining work</h2>
 <ol>
-  <li>Finish the DPU build, or document why it cannot be done and agree a fallback with the instructor. <span class="todo"></span></li>
-  <li>Get the Vitis AI runtime working on the U280 node and run AMD’s stock example. <span class="todo"></span></li>
-  <li>Quantize and compile the Model Zoo ResNet-50 for the built DPU, then run the 100-image check against the golden output. <span class="todo"></span></li>
-  <li>Layer 2: 5,000-image accuracy comparison and profiler-trace checks. <span class="todo"></span></li>
-  <li>Layer 3: batch sweep 1 to 32 on both platforms with latency, throughput and power, with PCIe DMA overhead quantified separately. <span class="todo"></span></li>
-  <li>Optional: INT8 TensorRT on the V100 for a quantized-to-quantized comparison.</li>
-  <li>Final write-up and comparison. <span class="todo"></span></li>
+  <li>A controlled recount of the job counter around a profiled run, and a direct measurement of U280 DMA time if a working XRT trace can be found.</li>
+  <li>Compare on the same network by running the TF Model Zoo float graph on the V100, if time allows.</li>
+  <li>C++ VART host, if required.</li>
+  <li>Final write-up.</li>
 </ol>
 
 <h2 id="ai">Use of AI</h2>
-<p>Claude (Anthropic) was used throughout this update: to help structure the proposal, to troubleshoot cluster setup from command output I pasted (NVIDIA driver and nouveau conflict, the PyTorch CUDA wheel, the DPU build flow and shell mismatch), and to draft <code>fp32_reference.py</code>, <code>docs/environment.md</code>, the README and this site. Claude had no access to the nodes. <span class="todo">confirm: I ran every command myself, checked the results and edited the files before submitting</span> The project idea, platform choices and technical decisions are mine.</p>
+<p>Claude (Anthropic) was used throughout this project: to help structure the proposal; to troubleshoot cluster setup from command output I pasted (NVIDIA driver and nouveau conflict, the PyTorch CUDA wheel, the DPU build and shell mismatch, the Vitis AI container, XRT, XRM and permission problems, quantizer and evaluation issues); and to draft the <code>gpu_ref/</code>, <code>trt/</code> and <code>fpga/</code> scripts, the comparison tables and plot, <code>docs/environment.md</code>, the README and this site. Claude had no access to the nodes. I ran every command myself, checked the results and edited the files before submitting. Where Claude’s explanation turned out to be wrong I corrected it against measurements, for example the evaluation script’s label offset and the DPU’s batch of 4. The project idea, platform choices and technical decisions are mine.</p>
 
-<footer>Updated for Project Update 1. Later updates will be added to this site, and each deadline’s graded submission is linked at the top.</footer>
+<footer>Updated for Project Update 2. Later updates will be added to this site, and each deadline’s graded submission is linked at the top.</footer>
 </main>
 <script>
 (function(){

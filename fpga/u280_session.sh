@@ -16,9 +16,12 @@ IMAGE=xilinx/vitis-ai-tensorflow-cpu:latest                 # image ID eb1592093
 
 case "${1:-}" in
   host)
-    # --user/--group-add: the shared drive is group-restricted; the card is /dev/dri
+    # --user/--group-add: /proj/octfpga-PG0 is group-restricted (mode 770), and on some nodes the
+    # user's primary group is not the project group, so the project group is added explicitly;
+    # the card is /dev/dri. Do not run this from inside a container (docker is host-only).
     docker run -it --rm --network host --user "$(id -u):$(id -g)" \
-      --group-add "$(stat -c %g /dev/dri/renderD128)" -e HOME=/tmp \
+      --group-add "$(stat -c %g /dev/dri/renderD128)" \
+      --group-add "$(stat -c %g $P)" -e HOME=/tmp \
       --device /dev/dri \
       -v $P:$P \
       -v $P/validation:/data/val:ro \

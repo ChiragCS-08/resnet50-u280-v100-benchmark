@@ -1,0 +1,12 @@
+Profile Summary
+Generated on: 2026-12-07 14:55:09
+XRT build version: 0.0.0
+Build version branch: N/A
+Build version hash: N/A
+Build version date: N/A
+Target devices: N/A
+
+DPU Summary
+Kernel Name,Number Of Runs,CU Full Name,Minimum Time (ms),Average Time (ms),Maximum Time (ms),Workload(GOP),DPU Performance(GOP/s),Mem IO(MB),Mem Bandwidth(MB/s),
+subgraph_resnet_v1_50/SpatialSqueeze,50,DPUCAHX8H_4ENGINE_0_0:batch-4,11.262,11.360,11.426,6.985,0.000,23.367,2056.833,
+
