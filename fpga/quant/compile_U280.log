@@ -1,0 +1,21 @@
+[INFO] Namespace(batchsize=1, inputs_shape=None, layout='NHWC', model_files=['quantized_ours/quantize_eval_model.pb'], model_type='tensorflow', named_inputs_shape=None, out_filename='/tmp/resnet50_tf_DPUCAHX8H_ISA2_org.xmodel', proto=None)
+[INFO] tensorflow model: /work/tf_resnetv1_50_imagenet_224_224_6.97G_3.0/quantized_ours/quantize_eval_model.pb
+[INFO] parse raw model     :  0%|          | 0/219 [00:00<?, ?it/s]                          [INFO] parse raw model     :100%|██████████| 219/219 [00:00<00:00, 17945.04it/s]             
+[INFO] infer shape (NHWC)  :  0%|          | 0/333 [00:00<?, ?it/s]                          [INFO] infer shape (NHWC)  : 36%|███▌      | 119/333 [00:00<00:00, 1135.82it/s]              [INFO] infer shape (NHWC)  : 70%|██████▉   | 233/333 [00:00<00:00, 831.31it/s]               [INFO] infer shape (NHWC)  :100%|██████████| 333/333 [00:00<00:00, 1071.05it/s]              
+[INFO] perform level-0 opt :  0%|          | 0/3 [00:00<?, ?it/s]                            [INFO] perform level-0 opt :100%|██████████| 3/3 [00:00<00:00, 239.61it/s]                   
+[INFO] perform level-1 opt :  0%|          | 0/8 [00:00<?, ?it/s]                            [INFO] perform level-1 opt :100%|██████████| 8/8 [00:00<00:00, 312.88it/s]                   
+[INFO] generate xmodel     :  0%|          | 0/221 [00:00<?, ?it/s]                          [INFO] generate xmodel     : 82%|████████▏ | 182/221 [00:00<00:00, 1771.04it/s]              [INFO] generate xmodel     :100%|██████████| 221/221 [00:00<00:00, 1100.85it/s]              
+[INFO] dump xmodel ...[INFO] dump xmodel: /tmp/resnet50_tf_DPUCAHX8H_ISA2_org.xmodel
+[UNILOG][INFO] Compile mode: dpu
+[UNILOG][INFO] Debug mode: null
+[UNILOG][INFO] Target architecture: DPUCAHX8H_ISA2
+[UNILOG][INFO] Graph name: quantize_eval_model, with op num: 437
+[UNILOG][INFO] Begin to compile...
+[UNILOG][INFO] Total device subgraph number 3, DPU subgraph number 1
+[UNILOG][INFO] Compile done.
+[UNILOG][INFO] The meta json is saved to "/work/tf_resnetv1_50_imagenet_224_224_6.97G_3.0/compiled_U280/meta.json"
+[UNILOG][INFO] The compiled xmodel is saved to "/work/tf_resnetv1_50_imagenet_224_224_6.97G_3.0/compiled_U280/resnet50_tf.xmodel"
+[UNILOG][INFO] The compiled xmodel's md5sum is 60393359d068bdf9c2597c2ab12578d5, and has been saved to "/work/tf_resnetv1_50_imagenet_224_224_6.97G_3.0/compiled_U280/md5sum.txt"
+**************************************************
+* VITIS_AI Compilation - Xilinx Inc.
+**************************************************

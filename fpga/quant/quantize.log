@@ -1,0 +1,98 @@
+[INFO]Start Quantize ...
+[Config] FLOAT_MODEL: ../../float/resnet_v1_50_baseline_6.96B_922.pb
+[Config] INPUT_HEIGHT: 224
+[Config] INPUT_WIDTH: 224
+[Config] PREPROCESS_TYPE: vgg
+[Config] Q_INPUT_NODE: input
+[Config] Q_OUTPUT_NODE: resnet_v1_50/predictions/Reshape_1
+[Config] METHOD: 1
+[Config] CALIB_IMAGE_DIR: /data/val
+[Config] CALIB_IMAGE_LIST: /work/calib_1000.txt
+[Config] CALIB_BATCH_SIZE: 50
+[Config] CALIB_INPUT_FN: input_fn.calib_input
+[Config] CALIB_ITER: 20
+[Config] QUANTIZE_DIR: ../../quantized_ours
+[Config] GPUS: 0
+[Config] TEST_SCRIPT: ../test/eval_tf_classification_models_alone.py
+using ../../quantized_ours as quantize results dir
+2026-12-02 12:16:09.961312: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] input_nodes: input
+2026-12-02 12:16:09.961351: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] output_nodes: resnet_v1_50/predictions/Reshape_1
+2026-12-02 12:16:09.961357: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] input_shapes: -1*224*224*3
+2026-12-02 12:16:09.961364: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] weight_bit: 8
+2026-12-02 12:16:09.961371: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] activation_bit: 8
+2026-12-02 12:16:09.961375: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] method: 1
+2026-12-02 12:16:09.961379: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] target_type: 
+2026-12-02 12:16:09.961384: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] calib_iter: 20
+2026-12-02 12:16:09.961388: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] output_dir: ../../quantized_ours
+2026-12-02 12:16:09.961393: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] align_concat: 0
+2026-12-02 12:16:09.961397: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] align_pool: 0
+2026-12-02 12:16:09.961402: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] adjust_shift_bias: 1
+2026-12-02 12:16:09.961406: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] adjust_shift_cut: 1
+2026-12-02 12:16:09.961410: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] simulate_dpu: 1
+2026-12-02 12:16:09.961415: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] scale_all_avgpool: 1
+2026-12-02 12:16:09.961419: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] do_cle: 0
+2026-12-02 12:16:09.961423: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] replace_relu6: 1
+2026-12-02 12:16:09.961432: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] replace_sigmoid: 0
+2026-12-02 12:16:09.961436: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] fold_bn_only: 0
+2026-12-02 12:16:09.961441: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] fold_reshape: 0
+2026-12-02 12:16:09.961445: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] replace_softmax: 0
+2026-12-02 12:16:14.892872: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/quantize_utils.cc:554] [DECENT_WARNING] Start convert mean to Avgpool
+2026-12-02 12:16:15.066620: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/quantize_utils.cc:581] [DECENT_WARNING] Convert mean node resnet_v1_50/pool5 to AvgPool
+2026-12-02 12:16:15.097245: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/quantize_utils.cc:663] [DECENT_WARNING] Start try to spilit MaxPool|Avgpool
+2026-12-02 12:16:15.377709: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/quantize_utils.cc:882] [DECENT_WARNING] Scale output of avg_pool node resnet_v1_50/pool5 to simulate DPU. Kernel size is 7 * 7
+  0% (0 of 20) |                         | Elapsed Time: 0:00:00 ETA:  --:--:--
+  5% (1 of 20) |#                        | Elapsed Time: 0:02:55 ETA:   0:55:28
+ 10% (2 of 20) |##                       | Elapsed Time: 0:05:50 ETA:   0:52:30
+ 15% (3 of 20) |###                      | Elapsed Time: 0:08:45 ETA:   0:49:48
+ 20% (4 of 20) |#####                    | Elapsed Time: 0:11:40 ETA:   0:46:28
+ 25% (5 of 20) |######                   | Elapsed Time: 0:14:36 ETA:   0:43:58
+ 30% (6 of 20) |#######                  | Elapsed Time: 0:17:25 ETA:   0:39:34
+ 35% (7 of 20) |########                 | Elapsed Time: 0:20:16 ETA:   0:36:54
+ 40% (8 of 20) |##########               | Elapsed Time: 0:23:08 ETA:   0:34:27
+ 45% (9 of 20) |###########              | Elapsed Time: 0:25:58 ETA:   0:31:14
+ 50% (10 of 20) |############            | Elapsed Time: 0:28:52 ETA:   0:28:59
+ 55% (11 of 20) |#############           | Elapsed Time: 0:31:46 ETA:   0:26:03
+ 60% (12 of 20) |##############          | Elapsed Time: 0:34:42 ETA:   0:23:24
+ 65% (13 of 20) |###############         | Elapsed Time: 0:37:30 ETA:   0:19:36
+ 70% (14 of 20) |################        | Elapsed Time: 0:40:18 ETA:   0:16:48
+ 75% (15 of 20) |##################      | Elapsed Time: 0:43:18 ETA:   0:15:01
+ 80% (16 of 20) |###################     | Elapsed Time: 0:46:08 ETA:   0:11:19
+ 85% (17 of 20) |####################    | Elapsed Time: 0:49:02 ETA:   0:08:43
+ 90% (18 of 20) |#####################   | Elapsed Time: 0:51:50 ETA:   0:05:35
+ 95% (19 of 20) |######################  | Elapsed Time: 0:54:36 ETA:   0:02:45
+100% (20 of 20) |########################| Elapsed Time: 0:57:22 Time:  0:57:22
+2026-12-02 13:13:39.544167: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] input_nodes: input
+2026-12-02 13:13:39.544206: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] output_nodes: resnet_v1_50/predictions/Reshape_1
+2026-12-02 13:13:39.544212: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] input_shapes: -1*224*224*3
+2026-12-02 13:13:39.544219: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] weight_bit: 8
+2026-12-02 13:13:39.544226: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] activation_bit: 8
+2026-12-02 13:13:39.544230: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] method: 1
+2026-12-02 13:13:39.544235: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] target_type: 
+2026-12-02 13:13:39.544239: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] calib_iter: 20
+2026-12-02 13:13:39.544244: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] output_dir: ../../quantized_ours
+2026-12-02 13:13:39.544248: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] align_concat: 0
+2026-12-02 13:13:39.544253: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] align_pool: 0
+2026-12-02 13:13:39.544259: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] adjust_shift_bias: 1
+2026-12-02 13:13:39.544264: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] adjust_shift_cut: 1
+2026-12-02 13:13:39.544269: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] simulate_dpu: 1
+2026-12-02 13:13:39.544274: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] scale_all_avgpool: 1
+2026-12-02 13:13:39.544279: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] do_cle: 0
+2026-12-02 13:13:39.544284: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] replace_relu6: 1
+2026-12-02 13:13:39.544290: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] replace_sigmoid: 0
+2026-12-02 13:13:39.544295: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] fold_bn_only: 0
+2026-12-02 13:13:39.544300: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] fold_reshape: 0
+2026-12-02 13:13:39.544305: W /home/xbuild/conda-bld/vai_q_tensorflow_1687316851653/work/vai_q_tensorflow/src/graph_quantizer.cc:1166] [DECENT_WARNING] replace_softmax: 0
+Get PREPROCESS_TYPE from env: vgg
+Get CALIB_IMAGE_DIR from env: /data/val
+Get CALIB_IMAGE_LIST from env: /work/calib_1000.txt
+Get CALIB_BATCH_SIZE from env: 50
+Get INPUT_HEIGHT from env: 224
+Get INPUT_WIDTH from env: 224
+INFO: Checking Float Graph...
+INFO: Float Graph Check Done.
+INFO: Calibrating for 20 iterations...
+INFO: Calibration Done.
+********************* Quantization Summary *********************        
+INFO: Output:         
+  quantize_eval_model: ../../quantized_ours/quantize_eval_model.pb 
+[INFO]Quantization finished, results are in ../../quantized_ours

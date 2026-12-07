@@ -5,3 +5,11 @@ results_5000/
 .venv/
 
 !results/**/*.log
+cache5000/
+cache200/
+*.xclbin
+*.npy
+__pycache__/
+*.cache
+!fpga/quant/*.log
+!data/bench/**/*.log

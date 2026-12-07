@@ -1,0 +1,163 @@
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:342: The name tf.app.run is deprecated. Please use tf.compat.v1.app.run instead.
+
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:275: The name tf.Session is deprecated. Please use tf.compat.v1.Session instead.
+
+W1202 16:43:24.406508 140456220190528 module_wrapper.py:139] From eval_tf_classification_models_alone.py:275: The name tf.Session is deprecated. Please use tf.compat.v1.Session instead.
+
+2026-12-02 16:43:24.407275: I tensorflow/core/platform/cpu_feature_guard.cc:142] Your CPU supports instructions that this TensorFlow binary was not compiled to use: SSE4.1 SSE4.2 AVX AVX2 AVX512F FMA
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:245: The name tf.placeholder is deprecated. Please use tf.compat.v1.placeholder instead.
+
+W1202 16:43:24.414297 140456220190528 module_wrapper.py:139] From eval_tf_classification_models_alone.py:245: The name tf.placeholder is deprecated. Please use tf.compat.v1.placeholder instead.
+
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:83: to_float (from tensorflow.python.ops.math_ops) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use `tf.cast` instead.
+W1202 16:43:24.420795 140456220190528 deprecation.py:323] From eval_tf_classification_models_alone.py:83: to_float (from tensorflow.python.ops.math_ops) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use `tf.cast` instead.
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:89: The name tf.rint is deprecated. Please use tf.math.rint instead.
+
+W1202 16:43:24.429026 140456220190528 module_wrapper.py:139] From eval_tf_classification_models_alone.py:89: The name tf.rint is deprecated. Please use tf.math.rint instead.
+
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:89: to_int32 (from tensorflow.python.ops.math_ops) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use `tf.cast` instead.
+W1202 16:43:24.429833 140456220190528 deprecation.py:323] From eval_tf_classification_models_alone.py:89: to_int32 (from tensorflow.python.ops.math_ops) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use `tf.cast` instead.
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:111: The name tf.image.resize_bilinear is deprecated. Please use tf.compat.v1.image.resize_bilinear instead.
+
+W1202 16:43:24.432118 140456220190528 module_wrapper.py:139] From eval_tf_classification_models_alone.py:111: The name tf.image.resize_bilinear is deprecated. Please use tf.compat.v1.image.resize_bilinear instead.
+
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:266: FastGFile.__init__ (from tensorflow.python.platform.gfile) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use tf.gfile.GFile.
+W1202 16:43:24.449680 140456220190528 deprecation.py:323] From eval_tf_classification_models_alone.py:266: FastGFile.__init__ (from tensorflow.python.platform.gfile) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use tf.gfile.GFile.
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:290: The name tf.metrics.recall_at_k is deprecated. Please use tf.compat.v1.metrics.recall_at_k instead.
+
+W1202 16:43:25.106900 140456220190528 module_wrapper.py:139] From eval_tf_classification_models_alone.py:290: The name tf.metrics.recall_at_k is deprecated. Please use tf.compat.v1.metrics.recall_at_k instead.
+
+WARNING:tensorflow:From /opt/vitis_ai/conda/envs/vitis-ai-tensorflow/lib/python3.6/site-packages/tensorflow_core/python/ops/metrics_impl.py:2639: div (from tensorflow.python.ops.math_ops) is deprecated and will be removed in a future version.
+Instructions for updating:
+Deprecated in favor of operator or tf.math.divide.
+W1202 16:43:25.120228 140456220190528 deprecation.py:323] From /opt/vitis_ai/conda/envs/vitis-ai-tensorflow/lib/python3.6/site-packages/tensorflow_core/python/ops/metrics_impl.py:2639: div (from tensorflow.python.ops.math_ops) is deprecated and will be removed in a future version.
+Instructions for updating:
+Deprecated in favor of operator or tf.math.divide.
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:299: The name tf.get_collection is deprecated. Please use tf.compat.v1.get_collection instead.
+
+W1202 16:43:25.134315 140456220190528 module_wrapper.py:139] From eval_tf_classification_models_alone.py:299: The name tf.get_collection is deprecated. Please use tf.compat.v1.get_collection instead.
+
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:299: The name tf.GraphKeys is deprecated. Please use tf.compat.v1.GraphKeys instead.
+
+W1202 16:43:25.134426 140456220190528 module_wrapper.py:139] From eval_tf_classification_models_alone.py:299: The name tf.GraphKeys is deprecated. Please use tf.compat.v1.GraphKeys instead.
+
+WARNING:tensorflow:From eval_tf_classification_models_alone.py:301: The name tf.variables_initializer is deprecated. Please use tf.compat.v1.variables_initializer instead.
+
+W1202 16:43:25.134610 140456220190528 module_wrapper.py:139] From eval_tf_classification_models_alone.py:301: The name tf.variables_initializer is deprecated. Please use tf.compat.v1.variables_initializer instead.
+
+  0% (0 of 100) |                        | Elapsed Time: 0:00:00 ETA:  --:--:--
+  1% (1 of 100) |                        | Elapsed Time: 0:00:03 ETA:   0:05:03
+  2% (2 of 100) |                        | Elapsed Time: 0:00:04 ETA:   0:03:21
+  3% (3 of 100) |                        | Elapsed Time: 0:00:05 ETA:   0:01:38
+  4% (4 of 100) |                        | Elapsed Time: 0:00:06 ETA:   0:01:35
+  5% (5 of 100) |#                       | Elapsed Time: 0:00:06 ETA:   0:01:31
+  6% (6 of 100) |#                       | Elapsed Time: 0:00:07 ETA:   0:01:27
+  7% (7 of 100) |#                       | Elapsed Time: 0:00:08 ETA:   0:01:23
+  8% (8 of 100) |#                       | Elapsed Time: 0:00:09 ETA:   0:01:19
+  9% (9 of 100) |##                      | Elapsed Time: 0:00:10 ETA:   0:01:17
+ 10% (10 of 100) |##                     | Elapsed Time: 0:00:11 ETA:   0:01:17
+ 11% (11 of 100) |##                     | Elapsed Time: 0:00:12 ETA:   0:01:17
+ 12% (12 of 100) |##                     | Elapsed Time: 0:00:13 ETA:   0:01:16
+ 13% (13 of 100) |##                     | Elapsed Time: 0:00:13 ETA:   0:01:14
+ 14% (14 of 100) |###                    | Elapsed Time: 0:00:14 ETA:   0:01:14
+ 15% (15 of 100) |###                    | Elapsed Time: 0:00:15 ETA:   0:01:16
+ 16% (16 of 100) |###                    | Elapsed Time: 0:00:16 ETA:   0:01:14
+ 17% (17 of 100) |###                    | Elapsed Time: 0:00:17 ETA:   0:01:13
+ 18% (18 of 100) |####                   | Elapsed Time: 0:00:18 ETA:   0:01:08
+ 19% (19 of 100) |####                   | Elapsed Time: 0:00:19 ETA:   0:01:08
+ 20% (20 of 100) |####                   | Elapsed Time: 0:00:19 ETA:   0:01:06
+ 21% (21 of 100) |####                   | Elapsed Time: 0:00:20 ETA:   0:01:07
+ 22% (22 of 100) |#####                  | Elapsed Time: 0:00:21 ETA:   0:01:05
+ 23% (23 of 100) |#####                  | Elapsed Time: 0:00:22 ETA:   0:01:06
+ 24% (24 of 100) |#####                  | Elapsed Time: 0:00:23 ETA:   0:01:04
+ 25% (25 of 100) |#####                  | Elapsed Time: 0:00:24 ETA:   0:01:03
+ 26% (26 of 100) |#####                  | Elapsed Time: 0:00:24 ETA:   0:00:58
+ 27% (27 of 100) |######                 | Elapsed Time: 0:00:25 ETA:   0:00:58
+ 28% (28 of 100) |######                 | Elapsed Time: 0:00:26 ETA:   0:00:58
+ 29% (29 of 100) |######                 | Elapsed Time: 0:00:27 ETA:   0:01:01
+ 30% (30 of 100) |######                 | Elapsed Time: 0:00:28 ETA:   0:00:59
+ 31% (31 of 100) |#######                | Elapsed Time: 0:00:29 ETA:   0:00:57
+ 32% (32 of 100) |#######                | Elapsed Time: 0:00:30 ETA:   0:00:57
+ 33% (33 of 100) |#######                | Elapsed Time: 0:00:30 ETA:   0:00:57
+ 34% (34 of 100) |#######                | Elapsed Time: 0:00:31 ETA:   0:00:59
+ 35% (35 of 100) |########               | Elapsed Time: 0:00:32 ETA:   0:00:57
+ 36% (36 of 100) |########               | Elapsed Time: 0:00:33 ETA:   0:00:56
+ 37% (37 of 100) |########               | Elapsed Time: 0:00:34 ETA:   0:00:55
+ 38% (38 of 100) |########               | Elapsed Time: 0:00:35 ETA:   0:00:54
+ 39% (39 of 100) |########               | Elapsed Time: 0:00:36 ETA:   0:00:54
+ 40% (40 of 100) |#########              | Elapsed Time: 0:00:37 ETA:   0:00:53
+ 41% (41 of 100) |#########              | Elapsed Time: 0:00:38 ETA:   0:00:53
+ 42% (42 of 100) |#########              | Elapsed Time: 0:00:38 ETA:   0:00:50
+ 43% (43 of 100) |#########              | Elapsed Time: 0:00:39 ETA:   0:00:48
+ 44% (44 of 100) |##########             | Elapsed Time: 0:00:40 ETA:   0:00:45
+ 45% (45 of 100) |##########             | Elapsed Time: 0:00:41 ETA:   0:00:45
+ 46% (46 of 100) |##########             | Elapsed Time: 0:00:42 ETA:   0:00:46
+ 47% (47 of 100) |##########             | Elapsed Time: 0:00:43 ETA:   0:00:46
+ 48% (48 of 100) |###########            | Elapsed Time: 0:00:44 ETA:   0:00:47
+ 49% (49 of 100) |###########            | Elapsed Time: 0:00:45 ETA:   0:00:46
+ 50% (50 of 100) |###########            | Elapsed Time: 0:00:45 ETA:   0:00:46
+ 51% (51 of 100) |###########            | Elapsed Time: 0:00:46 ETA:   0:00:44
+ 52% (52 of 100) |###########            | Elapsed Time: 0:00:47 ETA:   0:00:42
+ 53% (53 of 100) |############           | Elapsed Time: 0:00:48 ETA:   0:00:41
+ 54% (54 of 100) |############           | Elapsed Time: 0:00:49 ETA:   0:00:41
+ 55% (55 of 100) |############           | Elapsed Time: 0:00:50 ETA:   0:00:40
+ 56% (56 of 100) |############           | Elapsed Time: 0:00:51 ETA:   0:00:38
+ 57% (57 of 100) |#############          | Elapsed Time: 0:00:51 ETA:   0:00:34
+ 58% (58 of 100) |#############          | Elapsed Time: 0:00:52 ETA:   0:00:34
+ 59% (59 of 100) |#############          | Elapsed Time: 0:00:53 ETA:   0:00:34
+ 60% (60 of 100) |#############          | Elapsed Time: 0:00:54 ETA:   0:00:34
+ 61% (61 of 100) |##############         | Elapsed Time: 0:00:55 ETA:   0:00:34
+ 62% (62 of 100) |##############         | Elapsed Time: 0:00:56 ETA:   0:00:33
+ 63% (63 of 100) |##############         | Elapsed Time: 0:00:57 ETA:   0:00:33
+ 64% (64 of 100) |##############         | Elapsed Time: 0:00:58 ETA:   0:00:32
+ 65% (65 of 100) |##############         | Elapsed Time: 0:00:58 ETA:   0:00:30
+ 66% (66 of 100) |###############        | Elapsed Time: 0:00:59 ETA:   0:00:29
+ 67% (67 of 100) |###############        | Elapsed Time: 0:01:00 ETA:   0:00:28
+ 68% (68 of 100) |###############        | Elapsed Time: 0:01:01 ETA:   0:00:27
+ 69% (69 of 100) |###############        | Elapsed Time: 0:01:02 ETA:   0:00:26
+ 70% (70 of 100) |################       | Elapsed Time: 0:01:03 ETA:   0:00:25
+ 71% (71 of 100) |################       | Elapsed Time: 0:01:04 ETA:   0:00:25
+ 72% (72 of 100) |################       | Elapsed Time: 0:01:05 ETA:   0:00:24
+ 73% (73 of 100) |################       | Elapsed Time: 0:01:06 ETA:   0:00:24
+ 74% (74 of 100) |#################      | Elapsed Time: 0:01:06 ETA:   0:00:23
+ 75% (75 of 100) |#################      | Elapsed Time: 0:01:07 ETA:   0:00:21
+ 76% (76 of 100) |#################      | Elapsed Time: 0:01:08 ETA:   0:00:20
+ 77% (77 of 100) |#################      | Elapsed Time: 0:01:09 ETA:   0:00:19
+ 78% (78 of 100) |#################      | Elapsed Time: 0:01:10 ETA:   0:00:18
+ 79% (79 of 100) |##################     | Elapsed Time: 0:01:11 ETA:   0:00:18
+ 80% (80 of 100) |##################     | Elapsed Time: 0:01:11 ETA:   0:00:17
+ 81% (81 of 100) |##################     | Elapsed Time: 0:01:12 ETA:   0:00:15
+ 82% (82 of 100) |##################     | Elapsed Time: 0:01:13 ETA:   0:00:15
+ 83% (83 of 100) |###################    | Elapsed Time: 0:01:14 ETA:   0:00:14
+ 84% (84 of 100) |###################    | Elapsed Time: 0:01:15 ETA:   0:00:13
+ 85% (85 of 100) |###################    | Elapsed Time: 0:01:16 ETA:   0:00:13
+ 86% (86 of 100) |###################    | Elapsed Time: 0:01:17 ETA:   0:00:12
+ 87% (87 of 100) |####################   | Elapsed Time: 0:01:17 ETA:   0:00:10
+ 88% (88 of 100) |####################   | Elapsed Time: 0:01:18 ETA:   0:00:10
+ 89% (89 of 100) |####################   | Elapsed Time: 0:01:19 ETA:   0:00:09
+ 90% (90 of 100) |####################   | Elapsed Time: 0:01:20 ETA:   0:00:08
+ 91% (91 of 100) |####################   | Elapsed Time: 0:01:21 ETA:   0:00:07
+ 92% (92 of 100) |#####################  | Elapsed Time: 0:01:22 ETA:   0:00:06
+ 93% (93 of 100) |#####################  | Elapsed Time: 0:01:23 ETA:   0:00:06
+ 94% (94 of 100) |#####################  | Elapsed Time: 0:01:24 ETA:   0:00:05
+ 95% (95 of 100) |#####################  | Elapsed Time: 0:01:25 ETA:   0:00:04
+ 96% (96 of 100) |###################### | Elapsed Time: 0:01:26 ETA:   0:00:03
+ 97% (97 of 100) |###################### | Elapsed Time: 0:01:26 ETA:   0:00:02
+ 98% (98 of 100) |###################### | Elapsed Time: 0:01:27 ETA:   0:00:01
+ 99% (99 of 100) |###################### | Elapsed Time: 0:01:28 ETA:   0:00:00
+100% (100 of 100) |######################| Elapsed Time: 0:01:29 Time:  0:01:29
+Recall_1 = [0.7458]
+Recall_5 = [0.9198]
+Use_time = [89.41328239440918]

@@ -1,0 +1,19 @@
+Idle power: 24.7 W
+int8fp16 batch 1 run 0: 969.7 img/s e2e 1.02 ms comp 0.94 ms h2d 0.06 ms 93.5 W
+int8fp16 batch 1 run 1: 973.4 img/s e2e 1.02 ms comp 0.94 ms h2d 0.05 ms 94.0 W
+int8fp16 batch 1 run 2: 972.8 img/s e2e 1.02 ms comp 0.94 ms h2d 0.05 ms 94.2 W
+int8fp16 batch 2 run 0: 1621.0 img/s e2e 1.23 ms comp 1.10 ms h2d 0.10 ms 116.7 W
+int8fp16 batch 2 run 1: 1624.8 img/s e2e 1.22 ms comp 1.10 ms h2d 0.10 ms 117.3 W
+int8fp16 batch 2 run 2: 1623.1 img/s e2e 1.22 ms comp 1.10 ms h2d 0.10 ms 117.9 W
+int8fp16 batch 4 run 0: 2451.2 img/s e2e 1.62 ms comp 1.40 ms h2d 0.19 ms 146.2 W
+int8fp16 batch 4 run 1: 2457.9 img/s e2e 1.62 ms comp 1.40 ms h2d 0.19 ms 147.2 W
+int8fp16 batch 4 run 2: 2451.6 img/s e2e 1.62 ms comp 1.41 ms h2d 0.19 ms 147.9 W
+int8fp16 batch 8 run 0: 3247.4 img/s e2e 2.45 ms comp 2.05 ms h2d 0.38 ms 173.0 W
+int8fp16 batch 8 run 1: 3246.8 img/s e2e 2.45 ms comp 2.05 ms h2d 0.38 ms 173.7 W
+int8fp16 batch 8 run 2: 3248.8 img/s e2e 2.45 ms comp 2.05 ms h2d 0.38 ms 174.7 W
+int8fp16 batch 16 run 0: 3905.5 img/s e2e 4.08 ms comp 3.30 ms h2d 0.75 ms 191.7 W
+int8fp16 batch 16 run 1: 3907.4 img/s e2e 4.08 ms comp 3.31 ms h2d 0.75 ms 192.5 W
+int8fp16 batch 16 run 2: 3906.3 img/s e2e 4.09 ms comp 3.31 ms h2d 0.75 ms 192.7 W
+int8fp16 batch 32 run 0: 4433.6 img/s e2e 7.20 ms comp 5.68 ms h2d 1.49 ms 199.7 W
+int8fp16 batch 32 run 1: 4435.5 img/s e2e 7.20 ms comp 5.68 ms h2d 1.49 ms 199.6 W
+int8fp16 batch 32 run 2: 4434.3 img/s e2e 7.21 ms comp 5.69 ms h2d 1.49 ms 200.6 W

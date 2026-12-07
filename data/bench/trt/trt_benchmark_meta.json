@@ -1,0 +1,12 @@
+{
+  "device": "Tesla V100-PCIE-32GB",
+  "tensorrt": "10.4.0",
+  "torch": "2.14.1+cu126",
+  "host_memory": "pinned",
+  "seconds_per_run": 15.0,
+  "repeats": 3,
+  "warmup_iters": 50,
+  "idle_power_w": 23.353214285714284,
+  "power_source": "nvidia-smi power.draw, 100 ms interval",
+  "note": "each iteration synchronized; latency-bound single-request timing; random inputs; static-batch TensorRT engines; INT8 calibrated on 500 validation images"
+}
