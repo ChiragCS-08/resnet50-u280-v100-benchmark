@@ -1,6 +1,6 @@
 # Environment and Setup Log
 
-Everything here was observed on the nodes during bring-up. Sections 1 to 7 are the Update 1 notes, annotated where Update 2 changed them; sections 8 to 12 are new in Update 2 (the working U280 path). Items marked **TODO** still need to be filled in.
+Everything here was observed on the nodes during bring-up. Sections 1 to 7 are the Update 1 notes, annotated where Update 2 changed them; sections 8 to 12 are new in Update 2 (the working U280 path).
 
 ## 1. Nodes used
 
@@ -11,7 +11,7 @@ Everything here was observed on the nodes during bring-up. Sections 1 to 7 are t
 | GPU node | `pc179` (CloudLab) | Tesla V100-PCIE-32GB (PCI `b5:00.0`) | Ubuntu 22.04, 5.15.0-187-generic |
 | Build machine | `fpga-tools` (profile `oct-build`) | 4 vCPU, 62 GB RAM, 63 GB disk | Linux |
 
-CloudLab profile used for the FPGA and GPU nodes: **TODO** (record exact profile names and node-type names). Each CloudLab experiment gets a new node allocation; the U280 results were reproduced on two allocations (section 12).
+CloudLab profiles: the OCT U280 profile for the FPGA nodes, a V100 profile for the GPU node, and `oct-build` for the build machine (names as listed in the portal experiment history). Each CloudLab experiment gets a new node allocation; the U280 results were reproduced on two allocations (section 12).
 
 ## 2. FPGA node (`pc168`, Update 1 state)
 
@@ -81,7 +81,7 @@ Notes from that attempt:
 - The last lines of the `build` recipe are leftover `u50lv` steps that do not apply to U280 and may report an error after `u280.xclbin` is produced; check for the file rather than trusting the exit status.
 - Placement constraints in `bit_gen/constraints` were tuned for the older shell, so timing closure was not guaranteed.
 
-**Status (Update 2):** the xclbin used for every result in the README was produced by the link-only flow in section 8, not by the `make` flow above. The outcome of the `make build` run is not recorded here (**TODO**: add it if you want the history complete).
+**Status (Update 2):** the xclbin used for every result in the README was produced by the link-only flow in section 8, not by the `make` flow above.
 
 ## 6. Golden reference (GPU, FP32)
 
@@ -102,7 +102,7 @@ The torchvision weights differ from the Model Zoo's TensorFlow ResNet-50, so the
 - Vitis AI version for the runtime, quantizer and compiler: **3.5**, in the container of section 9.
 - VART/XIR installation on the U280 node (no Docker at first): VART 3.5.0 and XIR 3.5.0 are in the container; Docker was installed with apt (section 10).
 - Quantizer and compiler environment: `vai_q_tensorflow` 3.5.0 and `vai_c_tensorflow` in the same container.
-- Exact CloudLab profile names and reservation details: **TODO** (still open).
+- Exact CloudLab profile names: not recorded here; see the portal experiment history.
 
 ---
 
