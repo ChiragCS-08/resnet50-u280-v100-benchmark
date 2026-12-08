@@ -25,7 +25,7 @@ Evaluation plan:
 5. **Quantization and compilation** (`fpga/quant/`): Vitis AI 3.5 `vai_q_tensorflow` post-training quantization of the Model Zoo `tf_resnetv1_50_imagenet_224_224_6.97G_3.0` with 1,000 calibration images disjoint from the test list, compiled with `vai_c_tensorflow` for target `DPUCAHX8H_ISA2`. The `.xmodel` has one DPU subgraph (6,984,720,104 operations); its fingerprint `0x20200000010002a` matches the built xclbin.
 6. **Host side on the U280** (`fpga/`): VART (Python) scripts for the input cache, the 5,000-image accuracy run and the batch-size sweep, a host-side `xbutil` power logger, and a script that joins sweep windows with the power log.
 7. **Accuracy, sweep and power results** on the U280 and a comparison with the V100 (section 3).
-8. **DPU-level profile** with Vitis AI's `vaitrace` (per-run DPU time, memory traffic) and a compute-unit job-count check with `xbutil` (sections 3 and 5). The profile was reproduced on a second node allocation, where the accuracy results were identical.
+8. **DPU-level profile** with Vitis AI's `vaitrace` (per-run DPU time, memory traffic) and a compute-unit job-count check with `xbutil` (sections 3 and 5). The profile was reproduced in a second experiment on the same physical node (`pc171`), where the accuracy results were identical.
 
 **Not done:** native XRT trace output (it produced no files; see section 6), a direct measurement of PCIe DMA time on the U280 (only an upper bound), and a C++ VART host.
 
