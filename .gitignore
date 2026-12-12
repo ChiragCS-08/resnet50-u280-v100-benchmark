@@ -13,3 +13,6 @@ __pycache__/
 *.cache
 !fpga/quant/*.log
 !data/bench/**/*.log
+
+__pycache__/
+*.pyc
