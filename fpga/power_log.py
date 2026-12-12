@@ -14,7 +14,7 @@ the real rate and how many DISTINCT power values it saw (a hint at the sensor's 
 import argparse, csv, re, subprocess, sys, time
 
 XBUTIL = "/opt/xilinx/xrt/bin/xbutil"
-RE_POWER = re.compile(r"^\s*Power\s*:\s*([0-9.]+)\s*Watts", re.M)       # excludes "Max Power"
+RE_POWER = re.compile(r"^\s*Power\s*:\s*([0-9.]+)\s*Watts", re.M)
 RE_RAIL = lambda name: re.compile(r"^\s*%s\s*:\s*([0-9.]+)\s*V\s+([0-9.]+)\s*A" % re.escape(name), re.M)
 RE_12AUX = RE_RAIL("12 Volts Auxillary")
 RE_12PCI = RE_RAIL("12 Volts PCI Express")

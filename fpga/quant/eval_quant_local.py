@@ -1,22 +1,8 @@
-# Copyright 2019 Xilinx Inc.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
 
 import tensorflow as tf
 from tensorflow.python.platform import gfile
 from tensorflow.core.framework import graph_pb2
 from tensorflow.python.framework import importer
-#from tensorflow.contrib import decent_q
 import cv2
 import numpy as np
 import os
@@ -210,7 +196,6 @@ class DataLoader(object):
   def _vgg_preprocess(self, image):
     image = self._aspect_preserving_resize(image, self.resize_side)
 
-    ## central crop
     image_height = tf.shape(image)[0]
     image_width = tf.shape(image)[1]
     offset_height = (image_height - self.output_height) // 2
@@ -227,8 +212,6 @@ class DataLoader(object):
   def _inception_preprocess(self, image, central_fraction=0.875,
                                      central_crop=True):
     image = tf.image.convert_image_dtype(image, dtype=tf.float32)
-    # Crop the central region of the image with an area containing 87.5% of
-    # the original image.
     if central_crop and central_fraction:
       image = tf.image.central_crop(image, central_fraction=central_fraction)
 
@@ -314,7 +297,6 @@ def main(_):
       batch_labels = []
       for j in range(FLAGS.eval_batch):
         idx = i * FLAGS.eval_batch + j
-        #import pdb; pdb.set_trace()
         idx = np.min([idx, FLAGS.eval_iter])
         line = lines[idx]
         img_path, label = line.strip().split(" ")
@@ -323,7 +305,6 @@ def main(_):
         label = int(label) + 1 - FLAGS.label_offset
         label = np.array([label], dtype=np.int64)
         batch_images.append(image_val)
-        # import pdb; pdb.set_trace()
         batch_labels.append(label)
       batch_images = np.squeeze(batch_images)
       sess.run([top1_update, top5_update],

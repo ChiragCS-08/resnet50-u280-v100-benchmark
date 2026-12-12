@@ -246,3 +246,6 @@ Claude (Anthropic) was used throughout this project:
 - To draft the `gpu_ref/`, `trt/` and `fpga/` scripts, the comparison tables and plot, `docs/environment.md` and this README, and to review the repository against the assignment checklist.
 
 I ran every command on the cluster myself, checked the results, and reviewed and edited the files before submitting. Claude could not access the nodes. Where Claude's explanation turned out to be wrong I corrected it against measurements: for example the evaluation script's label-offset handling and the DPU's batch of 4. The project idea, platform choices and technical decisions are mine.
+
+U280 host setup: XRT 2.16.204 for Ubuntu 20.04, extracted from the .deb with dpkg-deb -x.
+Container image: xilinx/vitis-ai-tensorflow-cpu (image ID eb1592093201, ubuntu2004-3.5.0.250).
