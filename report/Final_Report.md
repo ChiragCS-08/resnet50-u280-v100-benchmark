@@ -6,7 +6,7 @@ Dec 11, 2026 · @Chirag Chandrappa Shivakumar
 
 I benchmarked INT8 ResNet-50 inference on an AMD Alveo U280 (Vitis AI DPUCAHX8H) and an AMD VCK5000 (DPUCVDX8H) against an NVIDIA V100 running PyTorch and TensorRT, using 5,000 ImageNet validation images and batch sizes 1 to 32. The INT8 DPU model reaches 73.30% Top-1 and 91.06% Top-5, a 1.34-point Top-1 drop against the float TensorFlow model of the same network, inside the 2% budget. On the VCK5000 at batch 32 with four threads the DPU delivers 3,817 images/s at 19.7 mJ/image. TensorRT FP16 on the V100 delivers 4,431 images/s at 45.1 mJ/image.
 
-**GitHub repository:** https://github.com/ChiragCS-08/resnet50-u280-v100-benchmark
+**GitHub repository:** https://github.com/ChiragCS-08/resnet50-u280-v100-benchmark/tree/final-submission
 
 **Open item:** the report title needs your last name (replace `[LastName]` above).
 
@@ -91,7 +91,7 @@ Limits a reader should know:
 
 The commands below are the verified parts of the flow. Fill every `<...>` from the repository before submitting.
 
-1. **Clone.** `git clone https://github.com/ChiragCS-08/resnet50-u280-v100-benchmark` and check out `<final-submission-branch>`.
+1. **Clone.** `git clone https://github.com/ChiragCS-08/resnet50-u280-v100-benchmark` and check out `final-submission`.
 2. **Get the inputs** (links below) and unpack them to `<data-dir>`: the 5,000 validation images, their labels, the calibration images, and the Model Zoo model `tf_resnetv1_50_imagenet_224_224_6.97G_3.0`.
 3. **Quantize** inside the `xilinx/vitis-ai-tensorflow-cpu` container (Vitis AI 3.5.0): `python <quantize-script> --float-model <frozen.pb> --calib-dir <calib-dir> --output quantized_ours`. This produces `quantize_eval_model.pb`.
 4. **Compile** for the VCK5000: `vai_c_tensorflow -f quantized_ours/quantize_eval_model.pb -a arch/DPUCVDX8H/VCK50008PE/arch.json -o <out-dir> -n resnet50`. For the U280, use the DPUCAHX8H `arch.json`. Expected xmodel md5 for my quantized model: `5f1ae2f195d54d2f74b5c9cee68d46ee`.
