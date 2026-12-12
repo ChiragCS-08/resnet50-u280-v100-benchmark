@@ -54,7 +54,7 @@ def main():
         w.writerow(["file", "label", "top1", "top1_conf"] + ["top5_%d" % i for i in range(5)])
         for i in range(0, N, B):
             n = min(B, N - i)
-            x = np.zeros((B, 224, 224, 3), dtype=np.int8)   # pad last batch up to the DPU batch
+            x = np.zeros((B, 224, 224, 3), dtype=np.int8)
             x[:n] = X[i:i + n]
             y = np.empty(tuple(ot.dims), dtype=np.int8)
             t0 = time.perf_counter()

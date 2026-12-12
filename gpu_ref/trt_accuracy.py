@@ -19,7 +19,7 @@ from torchvision import transforms
 from PIL import Image
 import tensorrt as trt
 
-B = 32  # static engine batch size
+B = 32
 LOG = trt.Logger(trt.Logger.WARNING)
 TF = transforms.Compose([
     transforms.Resize(256), transforms.CenterCrop(224), transforms.ToTensor(),

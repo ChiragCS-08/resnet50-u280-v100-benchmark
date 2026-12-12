@@ -86,7 +86,7 @@ def run_config(model, batch, seconds, warmup, pinned, device):
             one_iter(False)
         sampler = PowerSampler()
         sampler.start()
-        time.sleep(0.5)                      # let the first power samples arrive
+        time.sleep(0.5)
         rows, t_start = [], time.perf_counter()
         while time.perf_counter() - t_start < seconds:
             rows.append(one_iter(True))
@@ -94,7 +94,7 @@ def run_config(model, batch, seconds, warmup, pinned, device):
         watts = sampler.stop()
 
     h2d, comp, d2h, e2e = zip(*rows)
-    watts = watts[2:] if len(watts) > 4 else watts   # drop warm-up samples
+    watts = watts[2:] if len(watts) > 4 else watts
     avg_w = st.mean(watts) if watts else float("nan")
     ips = batch * len(rows) / wall
     return {
@@ -119,14 +119,13 @@ def main():
 
     assert torch.cuda.is_available(), "CUDA not available"
     device = torch.device("cuda")
-    torch.backends.cudnn.benchmark = True    # fine for timing; fixed shapes per run
+    torch.backends.cudnn.benchmark = True
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
 
     model = models.resnet50(weights=None).eval().to(device).float()
     args.out.mkdir(parents=True, exist_ok=True)
 
-    # idle baseline power
     s = PowerSampler()
     s.start()
     time.sleep(5)

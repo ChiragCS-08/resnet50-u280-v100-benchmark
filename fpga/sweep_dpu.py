@@ -46,7 +46,7 @@ def run_window(runners, N, X, duration):
     T = len(runners)
     tm = {}
 
-    def start():                      # runs once, when all workers are ready
+    def start():
         tm["t_unix"] = time.time()
         tm["p0"] = time.perf_counter()
         tm["stop"] = tm["p0"] + duration
@@ -102,7 +102,7 @@ def main():
         w.writerow(cols)
         for N in batches:
             for T in threads:
-                run_window(runners[:T], N, X, a.warmup)          # warmup, discarded
+                run_window(runners[:T], N, X, a.warmup)
                 ips = []
                 for rep in range(a.repeats):
                     r = run_window(runners[:T], N, X, a.duration)

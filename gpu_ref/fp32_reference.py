@@ -98,7 +98,6 @@ def main():
 
     weights = models.ResNet50_Weights.IMAGENET1K_V1
     model = models.resnet50(weights=weights).eval().to(device).float()
-    # torchvision preprocessing: resize 256, center-crop 224, ImageNet mean/std
     preprocess = weights.transforms()
 
     rows, top1_ok, top5_ok = [], 0, 0
