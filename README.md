@@ -249,3 +249,6 @@ I ran every command on the cluster myself, checked the results, and reviewed and
 
 U280 host setup: XRT 2.16.204 for Ubuntu 20.04, extracted from the .deb with dpkg-deb -x.
 Container image: xilinx/vitis-ai-tensorflow-cpu (image ID eb1592093201, ubuntu2004-3.5.0.250).
+
+VCK5000 setup: shell xilinx_vck5000_gen4x8_qdma_base_2, XRT 2.14.354 (2022.2), DPUCVDX8H 8PE overlay at 350 MHz, Vitis AI 3.5.0.
+Results CSVs are in results/.
