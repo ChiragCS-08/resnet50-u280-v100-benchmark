@@ -1,0 +1,8 @@
+{
+    "lib": "libvart-dpu-runner.so",
+    "filename": "resnet50_tf.xmodel",
+    "kernel": [
+        "subgraph_resnet_v1_50\/SpatialSqueeze"
+    ],
+    "target": "DPUCAHX8H_ISA2"
+}

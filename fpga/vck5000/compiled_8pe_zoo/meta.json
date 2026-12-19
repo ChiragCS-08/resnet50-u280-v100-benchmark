@@ -1,0 +1,8 @@
+{
+    "lib": "libvart-dpu-runner.so",
+    "filename": "resnet50_vck5000_8pe_zoo.xmodel",
+    "kernel": [
+        "subgraph_resnet_v1_50\/SpatialSqueeze"
+    ],
+    "target": "DPUCVDX8H_ISA1_F2W2_8PE"
+}
