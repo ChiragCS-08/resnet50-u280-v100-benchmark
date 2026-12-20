@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""Preprocess the test images with the Model Zoo TF "vgg" pipeline and cache them as int8.
-
-Replicates eval_tf_classification_models_alone.py: decode JPEG -> aspect-preserving resize
-(smallest side 256, tf.rint on the new size, legacy resize_bilinear with align_corners=False)
--> central crop 224 (floor offsets) -> subtract RGB mean [123.68, 116.78, 103.94].
-Then int8 = clip(round(x * 2**fixpos), -128, 127). Input fixpos comes from the compiled
-xmodel (xdputil reported -1 for compiled_U280).
-
-Run inside the vitis-ai-tensorflow container (no XRT needed):
-  python cache_inputs.py --list /proj/octfpga-PG0/chiragcs/dpu_model/test_5000.txt \
-      --images /data/val --out /proj/octfpga-PG0/chiragcs/dpu_model/cache5000 --fixpos -1
-"""
 import argparse, json, os
 import numpy as np
 import tensorflow as tf

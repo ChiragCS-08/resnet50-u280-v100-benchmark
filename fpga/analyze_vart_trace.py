@@ -1,18 +1,4 @@
 #!/usr/bin/env python3
-"""Summarise a vaitrace `vart_trace.csv` (produced with `vaitrace -p --va ...`).
-
-Each DPU run is a pair of events in the EVENTS section: a start event (second column 0) and an
-end event (second column = id of its start event); the third column is the time in ms.
-
-  python3 analyze_vart_trace.py vart_trace.csv [--images-per-run 4]
-
-Prints the DPU run time, the gap between consecutive runs, and the single-core throughput ceiling
-(images per second if the DPU were busy back-to-back). Standard library only.
-
-Note: the gaps include everything the traced script does between runs (here: softmax, top-5 and
-CSV writing in dpu_accuracy.py) and the profiler's own overhead, so they are an upper bound on
-the submit/copy overhead of a tight loop such as sweep_dpu.py.
-"""
 import argparse
 import statistics as st
 

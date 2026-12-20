@@ -1,22 +1,4 @@
 #!/usr/bin/env python3
-"""U280 DPU sweep: throughput and request latency vs. batch N (and #threads) via VART.
-
-Run inside the U280 container session (xrmd running, XRT 2.16.204 overlay, XLNX_VART_FIRMWARE set).
-Inputs are the cached int8 tensors from cache_inputs.py, so there is NO host preprocessing in the
-timed path (same convention as the V100 sweep: host-resident data, transfer + compute only).
-
-One "request" = N images. The DPU batch dimension is 4 (4-engine DPU), so a request is split into
-ceil(N/4) jobs of 4 images; N < 4 is padded to 4 (wasted work, counted as N images). All jobs of a
-request are submitted asynchronously, then waited on. Latency = request submit -> last job done.
-Each thread owns its own runner; Python threads only overlap if VART releases the GIL while waiting.
-
-  python sweep_dpu.py --xmodel .../compiled_U280/resnet50_tf.xmodel --cache .../cache5000 \
-      --out .../results/sweep_u280.csv
-Quick check:  --batches 4 --threads 1 --repeats 1 --duration 5 --warmup 1 --out /tmp/s.csv
-
-Each measured window's start/end (host unix time) is written to the CSV; merge_power.py joins them
-with the host-side power_log.py samples.
-"""
 import argparse, csv, os, statistics, threading, time
 import numpy as np
 import vart

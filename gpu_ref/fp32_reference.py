@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-"""FP32 ResNet-50 golden reference (GPU path).
-
-Runs torchvision's pretrained ResNet-50 (IMAGENET1K_V1 weights) in FP32 on a
-fixed list of ImageNet validation images and writes:
-  * per-image Top-1 / Top-5 labels with softmax scores (CSV)
-  * an aggregate summary (JSON) with Top-1 / Top-5 accuracy and environment info
-  * the exact image list used, so the FPGA path can run the identical images
-
-Labels: CSV with header-less rows "filename,label", where label is either an
-integer class index (0-999) or a WordNet id (e.g. n01440764). WordNet ids need
---synsets, a text file with the 1000 wnids in sorted order, one per line
-(first token of each line is used, so LOC_synset_mapping.txt works as-is).
-"""
 import argparse
 import csv
 import json
@@ -43,7 +30,6 @@ def parse_args():
 
 
 def load_labels(labels_csv, synsets_file):
-    """Return {filename: class_index}."""
     wnid_to_idx = None
     if synsets_file is not None:
         wnids = [ln.split()[0] for ln in synsets_file.read_text().splitlines() if ln.strip()]

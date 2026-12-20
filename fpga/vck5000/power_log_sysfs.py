@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Log VCK5000 Total Power by reading the sysfs hwmon file directly (no xbutil process).
-Output CSV has the same header as an existing power_log.py file; only t_unix and power_w are filled."""
 import argparse, csv, glob, statistics, time
 
 def find_sensor(bdf):

@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""DPU accuracy run: cached int8 inputs -> VART -> Top-1/Top-5 + per-image CSV.
-
-Run inside the U280 container session (xrmd running, XRT 2.16.204 overlay, XLNX_VART_FIRMWARE set):
-  python dpu_accuracy.py --xmodel .../compiled_U280/resnet50_tf.xmodel \
-      --cache .../cache5000 --out results/dpu_int8_preds.csv
-
-CSV columns match the V100 prediction files: file,label,top1,top1_conf,top5_0..top5_4
-"""
 import argparse, csv, json, os, time
 import numpy as np
 import vart

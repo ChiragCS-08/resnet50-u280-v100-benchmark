@@ -1,6 +1,8 @@
-# Cross-Platform ResNet-50 Benchmarking: Alveo U280 (Vitis AI DPU) vs NVIDIA V100
+# Shivakumar: Cross-Platform ResNet-50 Benchmarking on Alveo U280, VCK5000 and NVIDIA V100
 
-**Project Update 2.** Author: Chirag. Submission for grading: this repository, branch `project-update2`.
+**Final submission.** Author: Chirag Chandrappa Shivakumar. Branch `final-submission`. Final report: [`report/Chirag_Final_Report.pdf`](report/Chirag_Final_Report.pdf). The `u280_min.xclbin` binary is attached to release [v1.0-final](https://github.com/ChiragCS-08/resnet50-u280-v100-benchmark/releases/tag/v1.0-final).
+
+All the benchmarking scripts in `gpu_ref/`, `trt/`, `fpga/` and `fpga/vck5000/` were written in Python by Claude (Anthropic) from my specifications, together with the two shell session scripts; I ran, checked and edited them (sections 8 and 9). The sections below up to section 7 were written for Project Update 2; the final report has the complete, current results.
 
 ## 1. Project description
 
@@ -134,8 +136,17 @@ fpga/
   u280_session.sh          container launch and environment setup
   dpu_build/               DPU link config, script, Tcl, xclbin info
   quant/                   config.ini, quantize and compile logs, accuracy logs, eval_quant_local.py
+  quant/compiled_U280/     compiled U280 xmodel
+  vck5000/                 VCK5000 session script, sysfs power logger, float TF evaluation, platform merge
+  vck5000/compiled_8pe/    VCK5000 xmodel used for the results
+  vck5000/compiled_8pe_zoo/  Model Zoo quantized graph compiled for the same DPU
+report/
+  Chirag_Final_Report.pdf  final report
+  Final_Report.md          final report as Markdown
 data/
   image_list.txt, image_list_5000.txt   the 100 and 5,000 images used (fixed samples, seed 0)
+  test_5000.txt            the same 5,000 images with labels
+  calib_1000.txt           DPU calibration images, disjoint from the test list
   calib_list_500.txt       INT8 calibration images for TensorRT, disjoint from the test lists
   labels_100.csv           ground-truth labels for the 100 images
   fp32_*.csv, fp32_*.json  golden outputs and summaries (100 and 5,000 images)
@@ -196,18 +207,40 @@ python gpu_ref/compare_preds.py --ref results/gpu/fp32_5000/fp32_predictions.csv
    ```
    python fpga/cache_inputs.py --list <test_5000.txt> --images <val dir> --out cache5000 --fixpos -1
    python fpga/dpu_accuracy.py --xmodel compiled_U280/resnet50_tf.xmodel --cache cache5000 --out results/u280/dpu_int8_preds.csv
-   python3 fpga/power_log.py --duration 900 --out results/u280/full_power.csv     # on the host
+   python3 fpga/power_log.py --duration 900 --out results/u280/full_power.csv
    python fpga/sweep_dpu.py --xmodel compiled_U280/resnet50_tf.xmodel --cache cache5000 --out results/u280/sweep_u280.csv
    python3 fpga/merge_power.py --sweep results/u280/sweep_u280.csv --power results/u280/full_power.csv --out-prefix results/u280/sweep_u280
    ```
+   Run `power_log.py` on the host, outside the container.
 
 5. **Profile and job-count check** (container, xrmd running; host for `xbutil`):
    ```
    vaitrace -p --va -t 30 fpga/dpu_accuracy.py --xmodel compiled_U280/resnet50_tf.xmodel --cache cache200 --out /tmp/p.csv
    python3 fpga/analyze_vart_trace.py vart_trace.csv
-   xbutil examine -d <device address> -r dynamic-regions     # usage = number of DPU jobs
+   xbutil examine -d <device address> -r dynamic-regions
    ```
-   Give `vaitrace` the script path itself (not the word `python`). On a node where the user's primary group is not the project group, `u280_session.sh host` adds the project group to the container so `/proj` is readable.
+   The `usage` count in the `xbutil` output is the number of DPU jobs. Give `vaitrace` the script path itself (not the word `python`). On a node where the user's primary group is not the project group, `u280_session.sh host` adds the project group to the container so `/proj` is readable.
+
+### VCK5000 node
+
+1. **Node and card.** A CloudLab node with the VCK5000 (I used `pc178`): shell `xilinx_vck5000_gen4x8_qdma_base_2`, XRT 2.14.354. Check it with `xbutil examine`.
+2. **Overlay.** AMD's prebuilt 8-PE DPU at 350 MHz: `/opt/xilinx/overlaybins/DPUCVDX8H/8PE/dpu_DPUCVDX8H_8PE_350M_xilinx_vck5000_gen4x8_qdma_base_2.xclbin`.
+3. **Container.** `bash fpga/vck5000/vck5000_session.sh host` starts the Vitis AI container with `/proj/octfpga-PG0/chiragcs` mounted as `/work` and the overlay folder read-only. Inside it, `source fpga/vck5000/vck5000_session.sh inside` points `XLNX_VART_FIRMWARE` at the overlay.
+4. **Model.** `fpga/vck5000/compiled_8pe/resnet50_vck5000_8pe.xmodel` (md5 `5f1ae2f195d54d2f74b5c9cee68d46ee`, target `DPUCVDX8H_ISA1_F2W2_8PE`) is compiled from the same quantized graph as the U280 model and produced every VCK5000 result.
+5. **Cache the inputs** as on the U280 (`fpga/cache_inputs.py ... --fixpos -1`).
+6. **Accuracy:**
+   ```
+   python fpga/dpu_accuracy.py --xmodel fpga/vck5000/compiled_8pe/resnet50_vck5000_8pe.xmodel --cache cache5000 --out results/dpu_int8_preds.csv
+   ```
+   The predictions match the U280 file byte for byte.
+7. **Power.** In a second terminal, open another container with `bash fpga/vck5000/vck5000_session.sh host`, then `python3 fpga/vck5000/power_log_sysfs.py --header-from results/idle_power.csv --out vck_power.csv` reads the board sensor every 0.1 s until Ctrl+C. Pass `--bdf` if the card is not at `0000:0d:00.1`. Do not poll `xbutil` during timed runs; it slowed the card by 25 to 30%.
+8. **Sweep,** one process per thread count:
+   ```
+   python fpga/sweep_dpu.py --xmodel fpga/vck5000/compiled_8pe/resnet50_vck5000_8pe.xmodel --cache cache5000 --threads 1 --out results/sweep_vck5000_t1.csv
+   python fpga/sweep_dpu.py --xmodel fpga/vck5000/compiled_8pe/resnet50_vck5000_8pe.xmodel --cache cache5000 --threads 4 --out results/sweep_vck5000_t4.csv
+   python3 fpga/merge_power.py --sweep results/sweep_vck5000_t1.csv --power vck_power.csv --out-prefix results/sweep_vck5000_t1
+   ```
+9. **Merge the platforms.** `python fpga/vck5000/compare_platforms.py` writes `comparison.csv` from the result files under `/work/`; the merged result is in `results/comparison.csv`.
 
 ## 6. Limitations and departures from the proposal
 
@@ -222,12 +255,14 @@ python gpu_ref/compare_preds.py --ref results/gpu/fp32_5000/fp32_predictions.csv
 9. **INT8 calibration data** are ImageNet validation images disjoint from the test list (the training set is not available on the testbed): 1,000 images for the DPU, a separate list for TensorRT.
 10. The DPU is a single-core build at a 250 MHz data clock; a larger build could change the throughput ceiling.
 
-## 7. Remaining work
+## 7. What I would do with more time
 
-1. A controlled recount of the job counter around a profiled run, and a direct measurement of U280 DMA time if a working XRT trace can be found.
-2. Compare the DPU with the V100 on the same network (run the TF Model Zoo float graph on the V100) if time allows.
-3. C++ VART host, if required.
-4. Final write-up.
+1. Build a multi-core U280 DPU and rerun the sweep, since the profile shows one core is the ceiling.
+2. Collect native XRT trace output to confirm DPU kernel timing independently of `vaitrace`.
+3. Measure PCIe DMA time directly on the U280.
+4. Port the VART host from Python to C++ and measure the host overhead it removes.
+5. Count the operations of the torchvision and TensorFlow networks and report the exact ratio.
+6. Time one end-to-end 5,000-image run per platform, including JPEG decoding, instead of deriving run times from throughput.
 
 ## 8. Code not written by me
 
@@ -235,7 +270,7 @@ python gpu_ref/compare_preds.py --ref results/gpu/fp32_5000/fp32_predictions.csv
 - Vitis AI 3.5 tools (`vai_q_tensorflow`, `vai_c_tensorflow`, VART, XRT, XRM) and the Model Zoo model and evaluation script `eval_tf_classification_models_alone.py`; `fpga/quant/eval_quant_local.py` is a copy with one import line changed.
 - torchvision ResNet-50 `IMAGENET1K_V1` weights and preprocessing transform.
 - TensorRT `IInt8EntropyCalibrator2` interface and the ONNX-parse and engine-build pattern follow NVIDIA's TensorRT documentation and samples.
-- All other scripts in `gpu_ref/`, `trt/` and `fpga/` were drafted with Claude (section 9) and then run and edited by me.
+- All other scripts in `gpu_ref/`, `trt/`, `fpga/` and `fpga/vck5000/`, that is, all the benchmarking scripts, were written in Python by Claude (section 9) from my specifications, together with the two shell session scripts, and then run, checked and edited by me.
 
 ## 9. Use of AI
 
@@ -243,7 +278,7 @@ Claude (Anthropic) was used throughout this project:
 
 - To help structure the project proposal (see the original proposal for that statement).
 - To troubleshoot the cluster setup (the NVIDIA driver and nouveau conflict, the PyTorch CUDA wheel, the DPU build and its shell mismatch, the Vitis AI container, XRT, XRM and permissions problems, quantizer and evaluation issues), by reading the command output I pasted.
-- To draft the `gpu_ref/`, `trt/` and `fpga/` scripts, the comparison tables and plot, `docs/environment.md` and this README, and to review the repository against the assignment checklist.
+- To write all the benchmarking scripts in Python (`gpu_ref/`, `trt/`, `fpga/`, `fpga/vck5000/`), the comparison tables and plot, `docs/environment.md` and this README, and to review the repository against the assignment checklist.
 
 I ran every command on the cluster myself, checked the results, and reviewed and edited the files before submitting. Claude could not access the nodes. Where Claude's explanation turned out to be wrong I corrected it against measurements: for example the evaluation script's label-offset handling and the DPU's batch of 4. The project idea, platform choices and technical decisions are mine.
 

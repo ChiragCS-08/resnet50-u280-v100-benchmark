@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""Join sweep windows (sweep_dpu.py) with the host power log (power_log.py).
-
-For every measured window, mean power = mean of power samples with
-t_start + trim <= t <= t_end (the trim drops the first seconds, where the sensor may still lag
-the load change). Then images/s/W and mJ/image per window, and mean +/- std over repeats per
-(batch, threads).
-
-  python3 merge_power.py --sweep sweep_u280.csv --power full_power.csv --out-prefix sweep_u280
-Writes <prefix>_merged.csv (per window) and <prefix>_summary.csv (per batch/threads).
-"""
 import argparse, bisect, csv, statistics
 from collections import OrderedDict
 
