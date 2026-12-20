@@ -199,7 +199,7 @@ Two paths are fixed in the code: `trt/build_engines.py` expects the validation i
 
 The benchmarking is complete: accuracy, batch sweeps and power are measured on all three platforms. What remains:
 
-- [ ] Demonstrate the project live.
+- [x] Demonstrate the project live.
 - [x] Add the input and large-file links to the table above.
 
 ### What I would do with more time
