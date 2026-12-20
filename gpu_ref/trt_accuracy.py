@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-"""TensorRT accuracy on the V100: builds ResNet-50 engines and scores Top-1/Top-5.
-
-Uses the same torchvision IMAGENET1K_V1 weights, the same preprocessing and the same
-5,000-image list as the FP32 PyTorch reference. INT8 calibration uses images that are
-NOT in the test list.
-
-Usage (smoke test first):
-  python trt_accuracy.py --images /proj/octfpga-PG0/validation --labels labels.csv \
-      --synsets synsets.txt --list results_5000/image_list.txt \
-      --precisions fp32 fp16 --limit 100 --out trt_acc_test
-Full run:
-  python trt_accuracy.py ... --precisions fp32 fp16 int8 int8fp16 --out trt_acc
-"""
 import argparse, csv, json, os, random, time
 import torch, torchvision
 from torch.utils.data import Dataset, DataLoader

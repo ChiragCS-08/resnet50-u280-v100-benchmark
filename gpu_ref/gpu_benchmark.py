@@ -1,20 +1,4 @@
 #!/usr/bin/env python3
-"""ResNet-50 FP32 batch-size sweep on the GPU (Layer 3).
-
-For each batch size it measures, with CUDA events and a wall clock:
-  * H2D   - host-to-device copy of the input batch
-  * comp  - model forward pass (kernel-only time)
-  * D2H   - device-to-host copy of the logits
-  * e2e   - wall-clock time for the whole iteration (copy in, compute, copy out)
-and, while the timed loop runs, samples board power with nvidia-smi.
-
-Inputs are a fixed random tensor (timing does not depend on pixel values) and the
-model uses random weights, so no dataset or download is needed. Accuracy is
-measured separately by fp32_reference.py.
-
-Each iteration is synchronized before the next starts, so the numbers describe a
-single request at a time (latency-bound). That is stated in the output file.
-"""
 import argparse
 import csv
 import json
@@ -29,7 +13,6 @@ from torchvision import models
 
 
 class PowerSampler:
-    """Background nvidia-smi sampler (watts), one reading per interval."""
 
     def __init__(self, gpu=0, interval_ms=100):
         self.cmd = ["nvidia-smi", "-i", str(gpu), "--query-gpu=power.draw",

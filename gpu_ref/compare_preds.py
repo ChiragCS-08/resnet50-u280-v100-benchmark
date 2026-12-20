@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Per-image agreement of TensorRT predictions vs the PyTorch FP32 reference.
-
-Usage:
-  python compare_preds.py --ref results_5000/fp32_predictions.csv \
-      --trt trt_acc/trt_fp32_predictions.csv trt_acc/trt_fp16_predictions.csv \
-            trt_acc/trt_int8_predictions.csv trt_acc/trt_int8fp16_predictions.csv
-"""
 import argparse, csv, os, statistics
 
 

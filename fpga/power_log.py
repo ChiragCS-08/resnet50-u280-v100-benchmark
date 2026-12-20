@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""Sample U280 board power via `xbutil examine -r electrical` and log it to CSV.
-
-Run on the pc171 HOST (not inside the container), in its own terminal:
-  python3 power_log.py --bdf 0000:37:00.1 --interval 0.25 --duration 40 --out idle_power.csv
-
-Columns: t_unix (midpoint of the xbutil call), power_w (card total), v12aux, i12aux, v12pci, i12pci.
-Timestamps use the host clock, which the container shares, so a sweep harness can cut windows
-out of this log by its own time.time() stamps.
-
-Each xbutil call is a process launch, so the achievable rate is limited; the script reports
-the real rate and how many DISTINCT power values it saw (a hint at the sensor's update rate).
-"""
 import argparse, csv, re, subprocess, sys, time
 
 XBUTIL = "/opt/xilinx/xrt/bin/xbutil"

@@ -24,7 +24,7 @@ Not done on the U280: native XRT trace output (it produced no files), a direct m
 
 **FPGA flow.** The Model Zoo model `tf_resnetv1_50_imagenet_224_224_6.97G_3.0` is quantized to INT8 with the Vitis AI 3.5 quantizer \[4\], compiled to an `.xmodel`, and run with the VART runtime from Python inside the `xilinx/vitis-ai-tensorflow-cpu` container. The U280 uses my own DPU build (batch 4 per job, one core, 250 MHz). The VCK5000 uses AMD's prebuilt `DPUCVDX8H` 8-PE overlay at 350 MHz (batch 8).
 
-**Fixed-point format.** The DPU stores every tensor as INT8 with a power-of-two scale called the fix point: a stored value q stands for q × 2^-p, where p is the fix point. The compiled U280 xmodel has an input fix point of -1, as reported by `xdputil`, and `dpu_accuracy.py` checks the cached inputs against it before every run. Each preprocessed pixel x (RGB with the ImageNet mean subtracted) is stored as q = clip(round(x × 2^-1), -128, 127), so one INT8 step is 2 pixel units, and none of the 5,000 images needed clipping. On the host, the INT8 logits are scaled back by the output fix point read from the xmodel, then passed through softmax. The VCK5000 xmodel is compiled from the same quantized graph and uses the same cached inputs.
+**Fixed-point format.** The DPU stores every tensor as INT8 with a power-of-two scale called the fix point: a stored value q stands for q × 2^-p, where p is the fix point. The compiled U280 xmodel has an input fix point of -1, as reported by `xdputil`, and `dpu_accuracy.py` checks the cached inputs against it before every run. Each preprocessed pixel x (RGB with the ImageNet mean subtracted) is stored as q = clip(round(x × 2^-1), -128, 127), so one INT8 step is 2 pixel units, and none of the 5,000 images needed clipping. The output fix point is 2, read from the same xmodel, so the host divides each INT8 logit by 4 (q × 2^-2) and then applies softmax: the logits have a step of 0.25 and a range of -32 to 31.75. The VCK5000 xmodel is compiled from the same quantized graph and uses the same cached inputs.
 
 **Hardware and software split.** On the FPGAs the whole network runs in hardware. The U280 xmodel has a single DPU subgraph holding every convolution, pooling and fully connected layer of ResNet-50, executed by AMD’s DPU IP \[5\], \[6\]; the VCK5000 runs the same quantized graph. The host CPU runs the rest in software: JPEG decoding, resizing and mean subtraction, conversion of the inputs to INT8 (cached once by `cache_inputs.py`), batching and job submission through VART and XRT \[7\], scaling the INT8 logits by the output fix point, softmax, and the Top-1 and Top-5 check. Timing and power logging also run on the host. On the V100 the whole network runs on the GPU, with the same preprocessing on the host.
 
@@ -36,7 +36,7 @@ Not done on the U280: native XRT trace output (it produced no files), a direct m
 | VCK5000 | `pc178`, shell `xilinx_vck5000_gen4x8_qdma_base_2`, XRT 2.14.354, Vitis AI 3.5.0 | INT8 |
 | NVIDIA V100 | `pc179`, driver 580.178.04, PyTorch 2.14.1+cu126, TensorRT 10.4.0 | FP32, FP16, INT8 |
 
-**Test data.** All platforms use the same 5,000 ImageNet validation images \[10\] (`data/image_list_5000.txt`).
+**Test data.** All platforms use the same 5,000 ImageNet validation images \[10\]. `data/test_5000.txt` lists them with their labels; `data/image_list_5000.txt` is the same list in the same order without labels, used by the GPU scripts.
 
 **Timing.** Batch sizes N = 1, 2, 4, 8, 16, 32. The FPGA sweeps use cached INT8 inputs, so image decoding and preprocessing are outside the timed path. GPU latency is end to end: host to device, compute and device to host.
 
@@ -123,9 +123,11 @@ The U280 is the slowest design because my build is small, not because the card i
 - **Check accuracy before speed.** Matching the simulated model and getting byte-identical predictions on two DPUs is what made the timing numbers trustworthy.
 - **Hardware builds dominate the schedule.** One U280 DPU link took about 4 hours, which limited how many build variants I could try.
 
+**What surprised me.** The biggest surprise was how much the measurement itself could change the result: polling `xbutil` cost the VCK5000 25 to 30% of its throughput, so a power reading that looked harmless was distorting the numbers it was meant to explain. I was also surprised that two different DPUs, on different cards at different clocks, produced byte-identical predictions for all 5,000 images, and that four host threads added only 3 to 6% on the U280 because its single DPU core was already 99% busy.
+
 ## Code in this project
 
-The repository holds 1,657 lines of Python, shell, Tcl and configuration, counted after removing all comments. Claude (an AI assistant) wrote the Python and shell scripts from my specifications. I decided what to measure, ran everything on CloudLab, debugged the failures and checked every output. Everything else is AMD or NVIDIA software that I configured and ran: the DPU IP, the Vitis AI quantizer, compiler and VART runtime, XRT, `v++`, PyTorch and TensorRT. I did not write or change any of that software.
+The repository holds 1,490 non-blank lines of Python, shell, Tcl and configuration, with no comments. Claude (an AI assistant) wrote all the benchmarking scripts, in Python, from my specifications, together with the two shell scripts that set up the U280 and VCK5000 sessions. I decided what to measure, ran everything on CloudLab, debugged the failures and checked every output. Everything else is AMD or NVIDIA software that I configured and ran: the DPU IP, the Vitis AI quantizer, compiler and VART runtime, XRT, `v++`, PyTorch and TensorRT. I did not write or change any of that software.
 
 Origin key: **Written** = written by Claude from my specification, run and validated by me. **Adapted** = adapted from an AMD example, notice kept in `NOTICE`. **Configured** = AMD tool input edited by me.
 
@@ -134,23 +136,23 @@ Origin key: **Written** = written by Claude from my specification, run and valid
 | `fpga/dpu_build/build_u280_min.sh` | `v++` link script that builds the U280 DPU | 14 | Configured |
 | `fpga/dpu_build/cons_u280_min.ini` | DPU kernel and HBM connectivity | 29 | Configured |
 | `fpga/dpu_build/sys_link_post_u280_1dpu.tcl` | Post-link Tcl for one DPU on the OCT shell | 10 | Configured |
-| `fpga/quant/config.ini` | Quantizer and evaluation settings | 48 | Configured |
-| `fpga/quant/eval_quant_local.py` | Float and quantized evaluation on the 5,000 images | 276 | Adapted |
-| `fpga/cache_inputs.py` | Preprocesses and caches the INT8 inputs | 65 | Written |
-| `fpga/dpu_accuracy.py` | 5,000-image accuracy run on the DPU through VART | 67 | Written |
-| `fpga/sweep_dpu.py` | Batch and thread sweep: throughput and latency | 105 | Written |
-| `fpga/power_log.py` | Host-side `xbutil` power logger for the U280 | 61 | Written |
-| `fpga/merge_power.py` | Joins sweep windows with the power log | 66 | Written |
-| `fpga/analyze_vart_trace.py` | Reproduces the profile figures from `vart_trace.csv` | 44 | Written |
+| `fpga/quant/config.ini` | Quantizer and evaluation settings | 34 | Configured |
+| `fpga/quant/eval_quant_local.py` | Float and quantized evaluation on the 5,000 images | 225 | Adapted |
+| `fpga/cache_inputs.py` | Preprocesses and caches the INT8 inputs | 55 | Written |
+| `fpga/dpu_accuracy.py` | 5,000-image accuracy run on the DPU through VART | 61 | Written |
+| `fpga/sweep_dpu.py` | Batch and thread sweep: throughput and latency | 91 | Written |
+| `fpga/power_log.py` | Host-side `xbutil` power logger for the U280 | 52 | Written |
+| `fpga/merge_power.py` | Joins sweep windows with the power log | 58 | Written |
+| `fpga/analyze_vart_trace.py` | Reproduces the profile figures from `vart_trace.csv` | 34 | Written |
 | `fpga/u280_session.sh` | Starts the container and sets the U280 environment | 29 | Written |
 | `fpga/vck5000/vck5000_session.sh` | Same for the VCK5000 | 19 | Written |
-| `fpga/vck5000/power_log_sysfs.py` | Sysfs board-power logger for the VCK5000 | 45 | Written |
+| `fpga/vck5000/power_log_sysfs.py` | Sysfs board-power logger for the VCK5000 | 43 | Written |
 | `fpga/vck5000/float_tf_eval.py` | Float TensorFlow accuracy on cached inputs | 41 | Written |
 | `fpga/vck5000/compare_platforms.py` | Merges platform results into `comparison.csv` | 35 | Written |
-| `gpu_ref/fp32_reference.py` | PyTorch FP32 reference predictions | 127 | Written |
-| `gpu_ref/gpu_benchmark.py` | PyTorch batch benchmark with power | 140 | Written |
-| `gpu_ref/trt_accuracy.py` | TensorRT accuracy on the 5,000 images | 158 | Written |
-| `gpu_ref/compare_preds.py` | Per-image agreement between paths | 48 | Written |
+| `gpu_ref/fp32_reference.py` | PyTorch FP32 reference predictions | 115 | Written |
+| `gpu_ref/gpu_benchmark.py` | PyTorch batch benchmark with power | 126 | Written |
+| `gpu_ref/trt_accuracy.py` | TensorRT accuracy on the 5,000 images | 147 | Written |
+| `gpu_ref/compare_preds.py` | Per-image agreement between paths | 42 | Written |
 | `trt/export_onnx.py` | Exports ResNet-50 to ONNX | 7 | Written |
 | `trt/build_engines.py` | Builds TensorRT FP32, FP16, INT8 engines | 97 | Written |
 | `trt/bench_trt.py` | TensorRT batch benchmark with power | 98 | Written |
@@ -174,7 +176,7 @@ Everything runs on CloudLab nodes. The scripts that use VART, PyTorch or TensorR
    - **Container.** The `host` step mounts `/proj/octfpga-PG0/chiragcs` as `/work` and the overlay folder read-only.
    - **Model.** `fpga/vck5000/compiled_8pe/resnet50_vck5000_8pe.xmodel` (md5 `5f1ae2f195d54d2f74b5c9cee68d46ee`, target `DPUCVDX8H_ISA1_F2W2_8PE`) is compiled from the same quantized graph as the U280 model and produced every VCK5000 result in this report. `fpga/vck5000/compiled_8pe_zoo/` holds the Model Zoo quantized graph compiled for the same DPU.
    - **Accuracy.** `python fpga/dpu_accuracy.py --xmodel fpga/vck5000/compiled_8pe/resnet50_vck5000_8pe.xmodel --cache <cache5000> --out results/dpu_int8_preds.csv`. The predictions match the U280 file byte for byte.
-   - **Power.** In a second terminal, `python3 fpga/vck5000/power_log_sysfs.py --out <power.csv>` reads the board sensor every 0.1 s until Ctrl+C. Pass `--bdf` if the card is not at `0000:0d:00.1`. Do not poll `xbutil` during timed runs.
+   - **Power.** In a second terminal, `python3 fpga/vck5000/power_log_sysfs.py --out <power.csv>` reads the board sensor every 0.1 s until Ctrl+C. Run it in a second container shell (the host step again); it copies its CSV header from my results folder by default, so elsewhere add --header-from results/idle\_power.csv. Pass `--bdf` if the card is not at `0000:0d:00.1`. Do not poll `xbutil` during timed runs.
    - **Sweep.** One process per thread count: `python fpga/sweep_dpu.py --xmodel <xmodel> --cache <cache5000> --threads 1 --out results/sweep_vck5000_t1.csv`, then the same with `--threads 4` and `results/sweep_vck5000_t4.csv`. Join each with the power log using `fpga/merge_power.py`.
 10. **V100 reference:** `python gpu_ref/fp32_reference.py --images <val dir> --labels <labels.csv> --list <image_list_5000.txt> --batch 1 --out results/gpu/fp32_5000`.
 11. **V100 PyTorch benchmark:** `python gpu_ref/gpu_benchmark.py --out bench_results`. The defaults are batches 1 to 32, 15 s per run and 3 repeats. Add `--pageable` for pageable host memory.

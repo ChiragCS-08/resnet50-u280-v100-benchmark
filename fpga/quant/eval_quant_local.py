@@ -49,21 +49,6 @@ class DataLoader(object):
     self.resize_side=256
 
   def _smallest_size_at_least(self, height, width, smallest_side):
-    """Computes new shape with the smallest side equal to `smallest_side`.
-
-    Computes new shape with the smallest side equal to `smallest_side` while
-    preserving the original aspect ratio.
-
-    Args:
-      height: an int32 scalar tensor indicating the current height.
-      width: an int32 scalar tensor indicating the current width.
-      smallest_side: A python integer or scalar `Tensor` indicating the size of
-        the smallest side after resize.
-
-    Returns:
-      new_height: an int32 scalar tensor indicating the new height.
-      new_width: and int32 scalar tensor indicating the new width.
-    """
     smallest_side = tf.convert_to_tensor(smallest_side, dtype=tf.int32)
 
     height = tf.to_float(height)
@@ -77,16 +62,6 @@ class DataLoader(object):
     return new_height, new_width
 
   def _aspect_preserving_resize(self, image, smallest_side):
-    """Resize images preserving the original aspect ratio.
-
-    Args:
-      image: A 3-D image `Tensor`.
-      smallest_side: A python integer or scalar `Tensor` indicating the size of
-        the smallest side after resize.
-
-    Returns:
-      resized_image: A 3-D tensor containing the resized image.
-    """
     smallest_side = tf.convert_to_tensor(smallest_side, dtype=tf.int32)
     shape = tf.shape(image)
     height = shape[0]
@@ -101,26 +76,6 @@ class DataLoader(object):
     return resized_image
 
   def _mean_image_subtraction(self, image, means):
-    """Subtracts the given means from each image channel.
-
-    For example:
-      means = [123.68, 116.779, 103.939]
-      image = _mean_image_subtraction(image, means)
-
-    Note that the rank of `image` must be known.
-
-    Args:
-      image: a tensor of size [height, width, C].
-      means: a C-vector of values to subtract from each channel.
-
-    Returns:
-      the centered image.
-
-    Raises:
-      ValueError: If the rank of `image` is unknown, if `image` has a rank other
-        than three or if the number of channels in `image` doesn't match the
-        number of values in `means`.
-    """
     if image.get_shape().ndims != 3:
       raise ValueError('Input must be of size [height, width, C>0]')
     num_channels = image.get_shape().as_list()[-1]
@@ -133,26 +88,6 @@ class DataLoader(object):
     return tf.concat(axis=2, values=channels)
 
   def _stddev_image_division(self, image, stddev):
-    """derive the given stddev from each image channel.
-
-    For example:
-      stddev = [128.0, 128.0, 128.0]
-      image = _stddev_image_division(image, stddev)
-
-    Note that the rank of `image` must be known.
-
-    Args:
-      image: a tensor of size [height, width, C].
-      stddev: a C-vector of values to subtract from each channel.
-
-    Returns:
-      the centered image.
-
-    Raises:
-      ValueError: If the rank of `image` is unknown, if `image` has a rank other
-        than three or if the number of channels in `image` doesn't match the
-        number of values in `stddev`.
-    """
     if image.get_shape().ndims != 3:
       raise ValueError('Input must be of size [height, width, C>0]')
     num_channels = image.get_shape().as_list()[-1]
@@ -240,7 +175,6 @@ class DataLoader(object):
     return image, input_plhd
 
 def _parse_input_graph_proto(input_graph, input_binary):
-  """Parser input tensorflow graph into GraphDef proto."""
   if not gfile.Exists(input_graph):
     print("Input graph file '" + input_graph + "' does not exist!")
     return -1
