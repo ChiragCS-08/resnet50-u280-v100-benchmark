@@ -1,4 +1,4 @@
-# Chirag Final Report: ResNet-50 INT8 Inference on Alveo U280 and VCK5000 vs NVIDIA V100
+# Chirag Chandrappa Shivakumar Final Report: ResNet-50 INT8 Inference on Alveo U280 and VCK5000 vs NVIDIA V100
 
 Dec 11, 2026 · @Chirag Chandrappa Shivakumar
 
@@ -10,10 +10,10 @@ I compared INT8 ResNet-50 inference on three accelerators: an AMD Alveo U280 run
 
 ## What ran on the U280
 
-Every U280 result in this report was measured on a real Alveo U280 (CloudLab node `pc171`, shell `xilinx_u280_gen3x16_xdma_1_202211_1`). Five things ran there, each with its output files in the repository:
+Every U280 result in this report was measured on a real Alveo U280 (CloudLab \[1\] node `pc171`, shell `xilinx_u280_gen3x16_xdma_1_202211_1`). Five things ran there, each with its output files in the repository:
 
 1. **DPU build.** I linked AMD's `DPUCAHX8H_4ENGINE` kernel for the OCT shell with `v++` 2022.2 on the `oct-build` machine: one DPU core, 250 MHz data clock, HBM connectivity, 4 h 8 min link time. The result is `u280_min.xclbin`. Inputs: `fpga/dpu_build/`.
-2. **Quantized model.** The Model Zoo ResNet-50 (6.97 GOP) was quantized with `vai_q_tensorflow` using 1,000 calibration images disjoint from the test list, then compiled with `vai_c_tensorflow` for `DPUCAHX8H_ISA2`. The `.xmodel` has one DPU subgraph of 6,984,720,104 operations, and its fingerprint `0x20200000010002a` matches the xclbin. Files: `fpga/quant/`.
+2. **Quantized model.** The Model Zoo ResNet-50 \[2\], \[3\] (6.97 GOP) was quantized with `vai_q_tensorflow` using 1,000 calibration images disjoint from the test list, then compiled with `vai_c_tensorflow` for `DPUCAHX8H_ISA2`. The `.xmodel` has one DPU subgraph of 6,984,720,104 operations, and its fingerprint `0x20200000010002a` matches the xclbin. Files: `fpga/quant/`.
 3. **Accuracy run.** The U280 classified the 5,000 validation images through VART: 73.30% Top-1, 91.06% Top-5. Per-image predictions: `results/u280/dpu_int8_preds.csv`.
 4. **Batch sweep.** Batch sizes 1 to 32 with 1 and 4 host threads, five 10 s windows each after a 2 s warmup, card power from `xbutil`. Files: `results/u280/sweep_u280.csv`, `sweep_u280_merged.csv`, `sweep_u280_summary.csv`.
 5. **DPU profile.** Vitis AI `vaitrace` on 200 images shows 11.372 ms of DPU time per batch of 4, which is a ceiling of about 352 images/s for one core. The sweep reaches 349 images/s at batch 32, 99% of that ceiling. Files: `results/u280/vaitrace/`. The profile and the accuracy results were reproduced in a second experiment on the same physical node.
@@ -22,11 +22,13 @@ Not done on the U280: native XRT trace output (it produced no files), a direct m
 
 ## Method
 
-**FPGA flow.** The Model Zoo model `tf_resnetv1_50_imagenet_224_224_6.97G_3.0` is quantized to INT8 with the Vitis AI 3.5 quantizer, compiled to an `.xmodel`, and run with the VART runtime from Python inside the `xilinx/vitis-ai-tensorflow-cpu` container. The U280 uses my own DPU build (batch 4 per job, one core, 250 MHz). The VCK5000 uses AMD's prebuilt `DPUCVDX8H` 8-PE overlay at 350 MHz (batch 8).
+**FPGA flow.** The Model Zoo model `tf_resnetv1_50_imagenet_224_224_6.97G_3.0` is quantized to INT8 with the Vitis AI 3.5 quantizer \[4\], compiled to an `.xmodel`, and run with the VART runtime from Python inside the `xilinx/vitis-ai-tensorflow-cpu` container. The U280 uses my own DPU build (batch 4 per job, one core, 250 MHz). The VCK5000 uses AMD's prebuilt `DPUCVDX8H` 8-PE overlay at 350 MHz (batch 8).
 
 **Fixed-point format.** The DPU stores every tensor as INT8 with a power-of-two scale called the fix point: a stored value q stands for q × 2^-p, where p is the fix point. The compiled U280 xmodel has an input fix point of -1, as reported by `xdputil`, and `dpu_accuracy.py` checks the cached inputs against it before every run. Each preprocessed pixel x (RGB with the ImageNet mean subtracted) is stored as q = clip(round(x × 2^-1), -128, 127), so one INT8 step is 2 pixel units, and none of the 5,000 images needed clipping. On the host, the INT8 logits are scaled back by the output fix point read from the xmodel, then passed through softmax. The VCK5000 xmodel is compiled from the same quantized graph and uses the same cached inputs.
 
-**GPU flow.** The V100 runs torchvision ResNet-50 (`IMAGENET1K_V1`) in PyTorch FP32, and TensorRT engines in FP32, FP16, INT8 and INT8+FP16. TensorRT INT8 calibration uses validation images disjoint from the test list.
+**Hardware and software split.** On the FPGAs the whole network runs in hardware. The U280 xmodel has a single DPU subgraph holding every convolution, pooling and fully connected layer of ResNet-50, executed by AMD’s DPU IP \[5\], \[6\]; the VCK5000 runs the same quantized graph. The host CPU runs the rest in software: JPEG decoding, resizing and mean subtraction, conversion of the inputs to INT8 (cached once by `cache_inputs.py`), batching and job submission through VART and XRT \[7\], scaling the INT8 logits by the output fix point, softmax, and the Top-1 and Top-5 check. Timing and power logging also run on the host. On the V100 the whole network runs on the GPU, with the same preprocessing on the host.
+
+**GPU flow.** The V100 runs torchvision ResNet-50 \[8\] (`IMAGENET1K_V1`) in PyTorch FP32, and TensorRT \[9\] engines in FP32, FP16, INT8 and INT8+FP16. TensorRT INT8 calibration uses validation images disjoint from the test list.
 
 | Platform | Node and software | Precision |
 | --- | --- | --- |
@@ -34,7 +36,7 @@ Not done on the U280: native XRT trace output (it produced no files), a direct m
 | VCK5000 | `pc178`, shell `xilinx_vck5000_gen4x8_qdma_base_2`, XRT 2.14.354, Vitis AI 3.5.0 | INT8 |
 | NVIDIA V100 | `pc179`, driver 580.178.04, PyTorch 2.14.1+cu126, TensorRT 10.4.0 | FP32, FP16, INT8 |
 
-**Test data.** All platforms use the same 5,000 ImageNet validation images (`data/image_list_5000.txt`).
+**Test data.** All platforms use the same 5,000 ImageNet validation images \[10\] (`data/image_list_5000.txt`).
 
 **Timing.** Batch sizes N = 1, 2, 4, 8, 16, 32. The FPGA sweeps use cached INT8 inputs, so image decoding and preprocessing are outside the timed path. GPU latency is end to end: host to device, compute and device to host.
 
@@ -91,6 +93,17 @@ At batch 32 the DPUs draw 47.5 W (U280) and 68.5 W (VCK5000), while the V100 dra
 
 Load power is from `results/comparison.csv` (DPUs with 1 host thread). Idle power is from `results/u280/idle_power.csv`, `results/idle_power.csv` (VCK5000) and the `idle_power_w` field of the TensorRT and PyTorch benchmark metadata in `data/bench/`; the PyTorch run recorded its own idle reading.
 
+### How I tested the code
+
+I checked correctness before trusting any speed figure.
+
+1. **Against simulation.** The U280’s Top-1 on the 5,000 images (73.30%) equals the Top-1 of the CPU-simulated INT8 model of the same quantized graph.
+2. **Across devices.** The VCK5000 produces byte-identical per-image predictions to the U280.
+3. **Input format.** `dpu_accuracy.py` checks the cached inputs against the xmodel’s input fix point before every run.
+4. **Against the profile.** The `vaitrace` ceiling of about 352 images/s matches the 349 images/s the sweep measures.
+5. **GPU paths.** `compare_preds.py` compares TensorRT predictions with PyTorch FP32 image by image; TensorRT INT8 agrees on 96.80% of Top-1 labels.
+6. **Repeat runs.** The U280 profile and accuracy were reproduced in a second experiment, and a later TensorRT FP16 run gave 4,430 images/s at batch 32 against 4,431 in the tables.
+
 ## Discussion and limitations
 
 The U280 is the slowest design because my build is small, not because the card is slow. At batch 32 the VCK5000 delivers 8 times its throughput and TensorRT FP16 delivers 13 times. Limits a reader should know:
@@ -101,6 +114,14 @@ The U280 is the slowest design because my build is small, not because the card i
 4. **Cached inputs.** The FPGA sweeps exclude image decoding and preprocessing. A full application would also pay for JPEG decode on the host.
 5. **Derived run times.** The same-image run times are computed from throughput, not from one timed 5,000-image run per design.
 6. **Cross-network agreement.** The U280 agrees with torchvision FP32 on 80.24% of Top-1 labels, while TensorRT INT8 agrees with it on 96.80%. The U280 figure includes the difference between the two networks, so it is not a pure measure of quantization error.
+
+## Lessons learned
+
+- **Measurement tools can change the result.** Polling `xbutil` slowed the VCK5000 by 25 to 30%, so its power comes from the sysfs sensor instead.
+- **Run each configuration in its own process.** Running several host-thread counts in one process distorted the single-thread results, so each thread count runs separately.
+- **The DPU build sets the speed, not the card.** One DPU core caps the U280 at about 352 images/s, and more host threads add only 3 to 6%.
+- **Check accuracy before speed.** Matching the simulated model and getting byte-identical predictions on two DPUs is what made the timing numbers trustworthy.
+- **Hardware builds dominate the schedule.** One U280 DPU link took about 4 hours, which limited how many build variants I could try.
 
 ## Code in this project
 
@@ -179,8 +200,37 @@ The benchmarking is complete: accuracy, batch sweeps and power are measured on a
 - [ ] Demonstrate the project live.
 - [x] Add the input and large-file links to the table above.
 
-Not done, and not planned unless time allows: a multi-core U280 DPU build, native XRT trace output, a direct measurement of PCIe DMA time, and a C++ VART host.
+### What I would do with more time
+
+1. Build a multi-core U280 DPU and rerun the sweep, since the profile shows one core is the ceiling.
+2. Collect native XRT trace output to confirm DPU kernel timing independently of `vaitrace`.
+3. Measure PCIe DMA time directly on the U280.
+4. Port the VART host from Python to C++ and measure the host overhead it removes.
+5. Count the operations of the torchvision and TensorFlow networks and report the exact ratio.
+6. Time one end-to-end 5,000-image run per platform, including JPEG decoding, instead of deriving run times from throughput.
 
 ## Use of AI
 
 I used Claude (Anthropic) throughout this project. Claude wrote the Python and shell scripts listed in "Code in this project" from my specifications, and it drafted this report and its charts from the result files I supplied. I defined the experiments, built the U280 DPU, ran every measurement on CloudLab, debugged the failures, and checked the numbers in this report against my output files. Claude had no access to CloudLab or the hardware and did not run any code or produce any measurement.
+
+## References
+
+&#91;1\] D. Duplyakin et al., “The design and operation of CloudLab,” in *Proc. USENIX Annu. Tech. Conf. (ATC)*, Renton, WA, USA, 2019. \[Online\]. Available: https://www.usenix.org/conference/atc19/presentation/duplyakin (accessed Dec. 19, 2026).
+
+&#91;2\] K. He, X. Zhang, S. Ren, and J. Sun, “Deep residual learning for image recognition,” in *Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)*, 2016, pp. 770–778, doi: 10.1109/CVPR.2016.90.
+
+&#91;3\] AMD, “tf\_resnetv1\_50\_imagenet\_224\_224\_6.97G\_3.0 model card,” Vitis AI Model Zoo v3.0. \[Online\]. Available: https://github.com/Xilinx/Vitis-AI/blob/v3.0/model\_zoo/model-list/tf\_resnetv1\_50\_imagenet\_224\_224\_6.97G\_3.0/model.yaml (accessed Dec. 19, 2026).
+
+&#91;4\] AMD, “Vitis AI 3.5 documentation.” \[Online\]. Available: https://xilinx.github.io/Vitis-AI/3.5/html/index.html (accessed Dec. 19, 2026).
+
+&#91;5\] AMD, “Vitis AI user guides and DPU product guides: DPUCAHX8H (PG367), DPUCVDX8H (PG403),” Vitis AI 3.0 documentation. \[Online\]. Available: https://xilinx.github.io/Vitis-AI/3.0/html/docs/reference/release\_documentation.html (accessed Dec. 19, 2026).
+
+&#91;6\] AMD, “DPU IP details and system integration,” Vitis AI 3.5 documentation. \[Online\]. Available: https://xilinx.github.io/Vitis-AI/3.5/html/docs/workflow-system-integration.html (accessed Dec. 19, 2026).
+
+&#91;7\] AMD, “Xilinx Runtime (XRT) documentation.” \[Online\]. Available: https://xilinx.github.io/XRT/ (accessed Dec. 19, 2026).
+
+&#91;8\] PyTorch, “torchvision.models.resnet50.” \[Online\]. Available: https://pytorch.org/vision/stable/models/generated/torchvision.models.resnet50.html (accessed Dec. 19, 2026).
+
+&#91;9\] NVIDIA, “TensorRT documentation.” \[Online\]. Available: https://docs.nvidia.com/deeplearning/tensorrt/ (accessed Dec. 19, 2026).
+
+&#91;10\] O. Russakovsky et al., “ImageNet large scale visual recognition challenge,” *Int. J. Comput. Vis.*, vol. 115, no. 3, pp. 211–252, 2015, doi: 10.1007/s11263-015-0816-y.
